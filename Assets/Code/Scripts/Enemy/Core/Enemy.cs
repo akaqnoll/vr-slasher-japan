@@ -45,6 +45,10 @@ public class Enemy : MonoBehaviour, IEnemy
     public float FleeMinDuration => fleeMinDuration;
     public float FleeMaintainDistance => fleeMaintainDistance;
 
+    //pathfinding
+    [SerializeField] private MovementSurface allowedSurfaces = MovementSurface.Floor;
+    public MovementSurface AllowedSurfaces => allowedSurfaces;
+
     protected virtual void Awake()
     {
         currentHealth = maxHealth;

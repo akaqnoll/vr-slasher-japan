@@ -24,7 +24,7 @@ public class EnemyController : MonoBehaviour
     //memory+perception
     private EnemyPerception perception;
     private EnemyKnowledge knowledge;
-    [SerializeField] private float perceptionInterval = 0.1f;
+    private float perceptionInterval = 0.1f;
     private float perceptionTimer;
     private float decisionInterval = 0.25f;
     private float decisionTimer;
@@ -34,6 +34,10 @@ public class EnemyController : MonoBehaviour
     //utilAI
     private EnemyUtilityAI utilityAI;
     public EnemyMemory CurrentTarget {get; private set;}
+
+    //movement
+    private EnemyMovement movement;
+    public EnemyMovement Movement => movement;
 
     protected virtual void Awake()
     {
@@ -53,6 +57,8 @@ public class EnemyController : MonoBehaviour
         stateMachine.ChangeState(observeState);
         
         utilityAI = new EnemyUtilityAI(this);
+
+        movement = GetComponent<EnemyMovement>();
     }
 
 protected virtual void Update()
@@ -158,5 +164,27 @@ protected virtual void Update()
     {
         return stateMachine.CurrentState is StunnedState;
     }
-    
+
+    //check memory
+    [ContextMenu("Debug/Print Enemy Memories")] private void PrintEnemyMemories()
+    {
+        if (Knowledge == null)
+        {
+            Debug.LogWarning($"{name}: EnemyKnowledge is missing.", this);
+            return;
+        }
+
+        foreach (var memory in Knowledge.Memories)
+        {
+            Debug.Log(
+                $"{name} remembers: {memory.Target.name} | " +
+                $"Attacks: {memory.SuccessfulAttacks} | " +
+                $"Kills: {memory.ObservedKills} | " +
+                $"Hits received: {memory.SuccessfulHitsReceived}",
+                this
+            );
+        }
+
+        Debug.Log($"{name}: Total memories = {Knowledge.Memories.Count}", this);
+    }
 }
