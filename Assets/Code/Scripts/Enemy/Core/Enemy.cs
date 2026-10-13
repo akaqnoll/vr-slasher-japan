@@ -1,0 +1,76 @@
+using UnityEngine;
+
+public class Enemy : MonoBehaviour, IEnemy
+{
+    //base stats
+    [Header("Base stats")]    
+    [SerializeField] private float maxHealth = 100f;
+    [SerializeField] private float moveSpeed = 3f;
+    [SerializeField] private float attackDamage = 10f;
+    [SerializeField] private float attackRange = 2f;
+    [SerializeField] private float size = 1f;
+    private float currentHealth;
+    public float CurrentHealth => currentHealth;
+    public float MoveSpeed => moveSpeed;
+    public float MaxHealth => maxHealth;
+    public bool IsAlive => currentHealth > 0f;
+    public float AttackRange => attackRange;
+    public float Size => size; 
+
+    //hunger
+    [Header("Hunger")]
+    [SerializeField, Range(0f, 1f)] private float initialHunger = 0f;
+    [SerializeField, Min(0f)] private float hungerGrowthRate = 0.1f;
+    public float CurrentHunger; //get/private set/ TODO: add update method// i believe it is useless in context
+    public float HungerGrowthRate => hungerGrowthRate;
+
+    //UtilAI weights
+    [Header("UtilAI weights")]
+    [SerializeField, Min(0f)] private float sizeWeight = 0.4f;
+    [SerializeField, Min(0f)] private float attacksWeight = 0.25f;
+    [SerializeField, Min(0f)] private float killsWeight = 0.25f;
+    [SerializeField, Min(0f)] private float receivedHitsWeight = 0.2f;
+    public float SizeWeight => sizeWeight;
+    public float AttacksWeight => attacksWeight;
+    public float KillsWeight => killsWeight;
+    public float ReceivedHitsWeight => receivedHitsWeight;
+
+    //danger threshold
+    [SerializeField] private float maxTargetDanger = 0.6f;
+    [SerializeField] private float fleeStartDistance = 5f;
+    [SerializeField] private float fleeMinDuration = 2f;
+    [SerializeField] private float fleeMaintainDistance = 8f;
+    public float MaxTargetDanger => maxTargetDanger;
+    public float FleeStartDistance => fleeStartDistance;
+    public float FleeMinDuration => fleeMinDuration;
+    public float FleeMaintainDistance => fleeMaintainDistance;
+
+    protected virtual void Awake()
+    {
+        currentHealth = maxHealth;
+        CurrentHunger = initialHunger;
+    }
+
+    public virtual void TakeDamage(float damage)
+    {
+        if (!IsAlive)
+            return;
+
+        currentHealth -= Mathf.Max(0f, damage);
+
+        if (currentHealth <= 0f)
+        {
+            currentHealth = 0f;
+            Die();
+        }
+    }
+    public void UpdateHunger(float deltaTime)
+    {
+        CurrentHunger = Mathf.Clamp01(CurrentHunger + hungerGrowthRate * deltaTime);
+    }
+
+    protected virtual void Die()
+    {
+        Destroy(gameObject);
+    }
+}

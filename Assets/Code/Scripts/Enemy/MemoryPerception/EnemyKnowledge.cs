@@ -1,0 +1,37 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+public class EnemyKnowledge : MonoBehaviour
+{
+    private readonly List<EnemyMemory> memories = new List<EnemyMemory>();
+
+    public IReadOnlyList<EnemyMemory> Memories => memories;
+
+    public EnemyMemory GetMemory(Transform target)
+    {
+        foreach (EnemyMemory memory in memories)
+        {
+            if (memory.Target == target) return memory;
+        }
+
+        return null;
+    }
+
+    public EnemyMemory GetOrCreateMemory(Transform target)
+    {
+        foreach (EnemyMemory memory in memories)
+        {
+            if (memory.Target == target) return memory;
+        }
+
+        EnemyMemory newMemory = new EnemyMemory(target);
+        memories.Add(newMemory);
+
+        return newMemory;
+    }
+
+    public void RemoveInvalidMemories()
+    {
+        memories.RemoveAll(memory => memory.Target == null);
+    }
+}
