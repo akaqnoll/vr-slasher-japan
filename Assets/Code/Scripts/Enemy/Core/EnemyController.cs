@@ -2,6 +2,8 @@ using System.Collections.Generic;
 using UnityEngine;
 
 [RequireComponent(typeof(Enemy), typeof(EnemyPerception), typeof(EnemyKnowledge))]
+[RequireComponent(typeof(EnemyAttack))]
+[RequireComponent(typeof(EnemySoundKnowledge))]
 public class EnemyController : MonoBehaviour
 {
     protected Enemy enemy;
@@ -25,12 +27,15 @@ public class EnemyController : MonoBehaviour
     //memory+perception
     private EnemyPerception perception;
     private EnemyKnowledge knowledge;
+    private EnemySoundKnowledge soundKnowledge;
     private float perceptionInterval = 0.1f;
     private float perceptionTimer;
     private float decisionInterval = 0.25f;
     private float decisionTimer;
+    private const float soundIdentificationTolerance = 1.5f;
     public EnemyKnowledge Knowledge => knowledge;
     public EnemyPerception Perception => perception;
+    public EnemySoundKnowledge SoundKnowledge => soundKnowledge;
 
     //utilAI
     private EnemyUtilityAI utilityAI;
@@ -40,11 +45,19 @@ public class EnemyController : MonoBehaviour
     private EnemyMovement movement;
     public EnemyMovement Movement => movement;
 
+    //attack
+    private EnemyAttack attack;
+    public EnemyAttack Attack => attack;
+
     protected virtual void Awake()
     {
         enemy = GetComponent<Enemy>();
         perception = GetComponent<EnemyPerception>();
         knowledge = GetComponent<EnemyKnowledge>();
+        soundKnowledge = GetComponent<EnemySoundKnowledge>();
+        attack = GetComponent<EnemyAttack>();
+
+        perception.SoundHeard += HandleSoundHeard;
 
         stateMachine = new EnemyStateMachine();
 
@@ -75,7 +88,6 @@ protected virtual void Update()
         UpdateKnowledge();
     }
 
-    //hunger growth - i believe this should be moved into 
     enemy.UpdateHunger(Time.deltaTime);
 
     //decision making
@@ -102,6 +114,7 @@ protected virtual void Update()
         {
             EnemyMemory memory = knowledge.GetOrCreateMemory(target);
             memory.UpdatePosition();
+            //soundKnowledge.TryLinkVisibleSource(target, memory);
         }
 
         knowledge.RemoveInvalidMemories();
@@ -177,7 +190,41 @@ protected virtual void Update()
         return true;
     }
 
-    //check memory
+    public void LinkSoundToMemory(EnemySoundMemory soundMemory, EnemyMemory enemyMemory)
+    {
+        if (soundMemory == null || enemyMemory == null) return;
+        soundMemory.LinkToMemory(enemyMemory);
+    }
+
+    private void HandleSoundHeard(EnemySoundEvent soundEvent)
+    {
+        bool wasKnownSource = soundKnowledge.HasMemory(soundEvent.SoundSourceId);
+
+        soundKnowledge.RememberSound(soundEvent);
+
+        if (!wasKnownSource) return;
+
+        foreach (Transform target in perception.VisibleTargets)
+        {
+            if (target == null) continue;
+
+            EnemyMemory memory = knowledge.GetMemory(target);
+            if (memory == null) memory = knowledge.GetOrCreateMemory(target);
+
+            if (soundKnowledge.TryLinkVisibleSource(soundEvent, target, memory, soundIdentificationTolerance))
+            {
+                Debug.Log($"{name}: identified sound source #{soundEvent.SoundSourceId} as {target.name} at {soundEvent.Position}");
+                break;
+            }
+        }
+    }
+
+
+
+
+
+
+    //check
     [ContextMenu("Debug/Print Enemy Memories")] private void PrintEnemyMemories()
     {
         if (Knowledge == null)
@@ -198,5 +245,26 @@ protected virtual void Update()
         }
 
         Debug.Log($"{name}: Total memories = {Knowledge.Memories.Count}", this);
+    }
+
+    [ContextMenu("Debug/Print Sound Memories")]
+    private void PrintSoundMemories()
+    {
+        if (SoundKnowledge == null)
+        {
+            Debug.LogWarning($"{name}: EnemySoundKnowledge is missing.", this);
+            return;
+        }
+
+        foreach (EnemySoundMemory memory in SoundKnowledge.Memories)
+        {
+            string linkedTarget = memory.LinkedMemory != null && memory.LinkedMemory.Target != null
+                ? memory.LinkedMemory.Target.name
+                : "null";
+
+            Debug.Log($"{name}: SoundSource #{memory.SoundSourceId} | LinkedMemory.Target: {linkedTarget} | Position: {memory.LastKnownPosition} | LastHeard: {memory.LastHeardTime}", this);
+        }
+
+        Debug.Log($"{name}: Total sound memories = {SoundKnowledge.Memories.Count}", this);
     }
 }

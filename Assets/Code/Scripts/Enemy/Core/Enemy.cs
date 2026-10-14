@@ -53,6 +53,9 @@ public class Enemy : MonoBehaviour, IEnemy
     [SerializeField] private float fleeStartDistance = 5f;
     [SerializeField] private float fleeMinDuration = 2f;
     [SerializeField] private float fleeMaintainDistance = 8f;
+    [SerializeField, Min(0.1f)] private float soundInfluenceDuration = 5f;
+
+    public float SoundInfluenceDuration => soundInfluenceDuration;
     public float MaxTargetDanger => maxTargetDanger;
     public float FleeStartDistance => fleeStartDistance;
     public float FleeMinDuration => fleeMinDuration;
@@ -70,8 +73,7 @@ public class Enemy : MonoBehaviour, IEnemy
 
     public virtual void TakeDamage(float damage)
     {
-        if (!IsAlive)
-            return;
+        if (!IsAlive) return;
 
         currentHealth -= Mathf.Max(0f, damage);
 
@@ -81,6 +83,7 @@ public class Enemy : MonoBehaviour, IEnemy
             Die();
         }
     }
+
     public void UpdateHunger(float deltaTime)
     {
         CurrentHunger = Mathf.Clamp01(CurrentHunger + hungerGrowthRate * deltaTime);
@@ -98,6 +101,7 @@ public class Enemy : MonoBehaviour, IEnemy
 
     protected virtual void Die()
     {
+        //death actions
         Destroy(gameObject);
     }
 }

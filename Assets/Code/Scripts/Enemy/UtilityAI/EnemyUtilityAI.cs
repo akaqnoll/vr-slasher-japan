@@ -52,11 +52,31 @@ public class EnemyUtilityAI
 
     public float EvaluateFlee(float distance, bool hasVisibleTargets)
     {
-        if (!hasVisibleTargets) return 0f;
+        float fleeScore = 0f;
 
-        if (enemy.FleeStartDistance <= 0f) return distance <= 0f ? 1f : 0f;
+        if (hasVisibleTargets && enemy.FleeStartDistance > 0f) fleeScore = Mathf.Clamp01(Mathf.Exp(-distance / enemy.FleeStartDistance));
 
-        return Mathf.Clamp01(Mathf.Exp(-distance / enemy.FleeStartDistance));
+        foreach (EnemySoundMemory soundMemory in controller.SoundKnowledge.Memories)
+        {
+            if (!soundMemory.HasIdentifiedSource) continue;
+
+            float elapsedTime = Time.time - soundMemory.LastHeardTime;
+            if (elapsedTime > enemy.SoundInfluenceDuration) continue;
+
+            float danger = EnemyDangerCalculator.Calculate(enemy, soundMemory.LinkedMemory);
+            if (danger < enemy.MaxTargetDanger) continue;
+
+            float soundDistance = Vector3.Distance(enemy.transform.position, soundMemory.LastKnownPosition);
+
+            float proximityScore = enemy.FleeStartDistance > 0f ? Mathf.Exp(-soundDistance / enemy.FleeStartDistance) : 0f;
+
+            float freshnessScore = 1f - Mathf.Clamp01(elapsedTime / enemy.SoundInfluenceDuration);
+            float soundScore = Mathf.Clamp01(proximityScore * freshnessScore);
+
+            if (soundScore > fleeScore) fleeScore = soundScore;
+        }
+
+        return fleeScore;
     }
 
     private bool TryGetNearestVisibleTargetDistance(out float nearestDistance)
