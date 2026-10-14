@@ -29,6 +29,11 @@ public class RoamState : EnemyState
 
         if (controller.Movement.HasReachedDestination)
         {
+            controller.Movement.Stop();
+            hasDestination = false;
+
+            if (controller.TryEndRoamAtDestination()) return;
+
             ChooseDestination();
         }
     }

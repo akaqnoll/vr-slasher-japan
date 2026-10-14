@@ -30,12 +30,25 @@ public class Enemy : MonoBehaviour, IEnemy
     [SerializeField, Min(0f)] private float attacksWeight = 0.25f;
     [SerializeField, Min(0f)] private float killsWeight = 0.25f;
     [SerializeField, Min(0f)] private float receivedHitsWeight = 0.2f;
+    /*[SerializeField, Min(0f)]*/ private float observeWeight = 0.1f;
+    /*[SerializeField, Min(0f)]*/ private float roamWeight = 0f;
+    //roam weights
+    [SerializeField, Min(0f)] private float roamWeightGrowthRate = 0.05f;
+    [SerializeField, Range(0f, 1f)] private float initialRoamEndChance = 0.5f;
+    [SerializeField, Min(0f)] private float roamEndChanceIncrease = 0.1f;
+    
+    public float ObserveWeight => observeWeight;
+    public float RoamWeight => roamWeight;
+    public float RoamWeightGrowthRate => roamWeightGrowthRate;
+    public float InitialRoamEndChance => initialRoamEndChance;
+    public float RoamEndChanceIncrease => roamEndChanceIncrease;
     public float SizeWeight => sizeWeight;
     public float AttacksWeight => attacksWeight;
     public float KillsWeight => killsWeight;
     public float ReceivedHitsWeight => receivedHitsWeight;
 
     //danger threshold
+    [Header("Misc")]
     [SerializeField] private float maxTargetDanger = 0.6f;
     [SerializeField] private float fleeStartDistance = 5f;
     [SerializeField] private float fleeMinDuration = 2f;
@@ -71,6 +84,16 @@ public class Enemy : MonoBehaviour, IEnemy
     public void UpdateHunger(float deltaTime)
     {
         CurrentHunger = Mathf.Clamp01(CurrentHunger + hungerGrowthRate * deltaTime);
+    }
+
+    public void AddRoamWeight(float amount)
+    {
+        roamWeight += amount;
+    }
+
+    public void SetRoamWeight(float amount)
+    {
+        roamWeight = amount;
     }
 
     protected virtual void Die()

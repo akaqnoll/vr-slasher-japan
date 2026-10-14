@@ -5,20 +5,37 @@ public class EnemyUtilityAI
     private readonly EnemyController controller;
     private readonly Enemy enemy;
 
+    //private const float initialObserveWeight = 0.1f;
+    private const float initialRoamWeight = 0f;
+    public float InitialRoamWeight => initialRoamWeight;
+    private float lastRoamEvaluationTime;
+
+    private int consecutiveRoamPoints;
+
+
     public EnemyUtilityAI(EnemyController controller)
     {
         this.controller = controller;
         enemy = controller.GetComponent<Enemy>();
+
+        lastRoamEvaluationTime = Time.time;
     }
 
     public float EvaluateObserve()
     {
-        return 0.2f;
+        return enemy.ObserveWeight;
     }
 
     public float EvaluateRoam()
     {
-        return 0.3f;
+        float currentTime = Time.time;
+        float elapsedTime = currentTime - lastRoamEvaluationTime;
+
+        lastRoamEvaluationTime = currentTime;
+
+        if (controller.CurrentState is ObserveState) enemy.AddRoamWeight(enemy.RoamWeightGrowthRate * elapsedTime);
+
+        return enemy.RoamWeight;
     }
 
     public float EvaluateChase(float danger)
@@ -138,5 +155,28 @@ public class EnemyUtilityAI
         else controller.SetCurrentTarget(null);
 
         return selectedState;
+    }
+
+    public bool ShouldEndRoamAfterPoint()
+    {
+        consecutiveRoamPoints++;
+
+        float remainingChance = 1f - enemy.InitialRoamEndChance;
+        float endChance = 1f - remainingChance * Mathf.Pow(1f - enemy.RoamEndChanceIncrease, consecutiveRoamPoints - 1);
+
+        bool shouldEnd = Random.value < endChance;
+
+        Debug.Log(
+            $"{enemy.name}: Roam point #{consecutiveRoamPoints} | " +
+            $"End chance: {endChance:P2} | " +
+            $"Decision: {(shouldEnd ? "END" : "CONTINUE")}"
+        );
+
+        return shouldEnd;
+    }
+
+    public void ResetConsecutiveRoamPoints()
+    {
+        consecutiveRoamPoints = 0;
     }
 }

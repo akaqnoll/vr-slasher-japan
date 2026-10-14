@@ -7,6 +7,7 @@ public class EnemyController : MonoBehaviour
     protected Enemy enemy;
 
     //state machine here:
+    public IEnemyState CurrentState => stateMachine.CurrentState;
     private EnemyStateMachine stateMachine;
     //states
     private ObserveState observeState;
@@ -132,13 +133,12 @@ protected virtual void Update()
             if (memory == null) memory = knowledge.GetOrCreateMemory(visibleTarget);
 
             float danger = EnemyDangerCalculator.Calculate(enemy, memory);
-
-            // Не выбираем слишком опасную цель для о continue;
+            //skip targets that are higher than threshhold:
+            if (danger >= enemy.MaxTargetDanger) continue;
 
             float distance = Vector3.Distance(transform.position, visibleTarget.position);
 
             bool isSafer = danger < lowestDanger - dangerEpsilon;
-
             bool isEquallyDangerous = Mathf.Abs(danger - lowestDanger) <= dangerEpsilon;
 
             bool isCloser = distance < shortestDistance;
@@ -163,6 +163,18 @@ protected virtual void Update()
     public bool IsStunned()
     {
         return stateMachine.CurrentState is StunnedState;
+    }
+
+    public bool TryEndRoamAtDestination()
+    {
+        if (!utilityAI.ShouldEndRoamAfterPoint()) return false;
+
+        enemy.SetRoamWeight(utilityAI.InitialRoamWeight);
+        utilityAI.ResetConsecutiveRoamPoints();
+
+        ChangeState(observeState);
+
+        return true;
     }
 
     //check memory
