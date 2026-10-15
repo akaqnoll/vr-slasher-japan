@@ -10,7 +10,7 @@ public class Enemy : MonoBehaviour, IEnemy
     [SerializeField] private float attackRange = 2f;
     [SerializeField] private float size = 1f;
 
-    private float currentHealth;
+    [SerializeField] private float currentHealth;
     public float CurrentHealth => currentHealth;
     public float MoveSpeed => moveSpeed;
     public float MaxHealth => maxHealth;
@@ -56,7 +56,9 @@ public class Enemy : MonoBehaviour, IEnemy
     [SerializeField] private float fleeMaintainDistance = 8f;
     [SerializeField, Min(0.1f)] private float soundInfluenceDuration = 5f;
     [SerializeField, Range(0f, 1f)] private float unidentifiedSoundDanger = 0.3f;
+    [SerializeField, Min(0f)] private float stunDuration = 1f;
 
+    public float StunDuration => stunDuration;
     public float UnidentifiedSoundDanger => unidentifiedSoundDanger;
     public float SoundInfluenceDuration => soundInfluenceDuration;
     public float MaxTargetDanger => maxTargetDanger;

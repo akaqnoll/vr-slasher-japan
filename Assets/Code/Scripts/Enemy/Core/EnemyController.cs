@@ -75,36 +75,36 @@ public class EnemyController : MonoBehaviour
         movement = GetComponent<EnemyMovement>();
     }
 
-protected virtual void Update()
-{
-    stateMachine.Update();
-
-    // target knowledge updata
-    perceptionTimer -= Time.deltaTime;
-
-    if (perceptionTimer <= 0f)
+    protected virtual void Update()
     {
-        perceptionTimer = perceptionInterval;
-        UpdateKnowledge();
-    }
+        stateMachine.Update();
 
-    enemy.UpdateHunger(Time.deltaTime);
+        // target knowledge updata
+        perceptionTimer -= Time.deltaTime;
 
-    //decision making
-    decisionTimer -= Time.deltaTime;
-
-    if (decisionTimer <= 0f)
-    {
-        decisionTimer = decisionInterval;
-
-        // Не переключаем состояние, пока противник оглушён.
-        if (!IsStunned())
+        if (perceptionTimer <= 0f)
         {
-            IEnemyState bestAction = utilityAI.ChooseBestAction();
-            ChangeState(bestAction);
+            perceptionTimer = perceptionInterval;
+            UpdateKnowledge();
+        }
+
+        enemy.UpdateHunger(Time.deltaTime);
+
+        //decision making
+        decisionTimer -= Time.deltaTime;
+
+        if (decisionTimer <= 0f)
+        {
+            decisionTimer = decisionInterval;
+
+            // dont change state when enemy is stunned
+            if (!IsStunned() || stunnedState.IsFinished)
+            {
+                IEnemyState bestAction = utilityAI.ChooseBestAction();
+                ChangeState(bestAction);
+            }
         }
     }
-}
 
     public void UpdateKnowledge()
     {
@@ -124,6 +124,9 @@ protected virtual void Update()
 
     public void ChangeState(IEnemyState newState)
     {
+        if (newState == null) return;
+        if (stateMachine.CurrentState is StunnedState && !stunnedState.IsFinished) return;
+
         stateMachine.ChangeState(newState);
     }
 
@@ -170,6 +173,12 @@ protected virtual void Update()
     public void SetCurrentTarget(EnemyMemory target)
     {
         CurrentTarget = target;
+    }
+
+    public void ApplyStun()
+    {
+        if (stunnedState == null || enemy == null) return;
+        stunnedState.ApplyStun(enemy.StunDuration);
     }
 
 
