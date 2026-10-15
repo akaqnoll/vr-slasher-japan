@@ -10,6 +10,7 @@ public class GroundMovement : EnemyMovement
     private bool hasDestination;
 
     [SerializeField, Min(0.05f)] private float stepInterval = 0.5f;
+    [SerializeField, Min(0.1f)] private float destinationSampleRadius = 2f;
     private float stepTimer;
 
     public override bool HasReachedDestination =>
@@ -61,5 +62,22 @@ public class GroundMovement : EnemyMovement
         if (agent == null || !agent.isOnNavMesh) return;
 
         agent.isStopped = true;
+    }
+
+    public override bool TryMoveTo(Vector3 destination)
+    {
+        if (agent == null || !agent.enabled || !agent.isOnNavMesh)
+            return false;
+
+        if (!NavMesh.SamplePosition(destination, out NavMeshHit hit, destinationSampleRadius, agent.areaMask))
+            return false;
+
+        NavMeshPath path = new NavMeshPath();
+
+        if (!agent.CalculatePath(hit.position, path) || path.status != NavMeshPathStatus.PathComplete)
+            return false;
+
+        agent.isStopped = false;
+        return agent.SetPath(path);
     }
 }

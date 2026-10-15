@@ -9,7 +9,7 @@ public class ObserveState : EnemyState
 
     public override void Enter()
     {
-        Debug.Log($"{enemy.name}: Enter Observe");
+        //Debug.Log($"{enemy.name}: Enter Observe");
     }
 
     public override void Update()
@@ -18,6 +18,6 @@ public class ObserveState : EnemyState
 
     public override void Exit()
     {
-        Debug.Log($"{enemy.name}: Exit Observe");
+        //Debug.Log($"{enemy.name}: Exit Observe");
     }
 }

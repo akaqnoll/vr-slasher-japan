@@ -24,7 +24,7 @@ public class EnemySoundEmitter : MonoBehaviour
     //or разделение приват/публик
     public void EmitStep()
     {
-        Debug.Log($"{name}: emitting step at {transform.position}", this);
+        //Debug.Log($"{name}: emitting step at {transform.position}", this);
         EmitSound(stepRadius);
     }
 

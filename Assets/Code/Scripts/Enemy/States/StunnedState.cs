@@ -9,7 +9,7 @@ public class StunnedState : EnemyState
 
     public override void Enter()
     {
-        Debug.Log($"{enemy.name}: Enter Stunned");
+        //Debug.Log($"{enemy.name}: Enter Stunned");
     }
 
     public override void Update()
@@ -18,6 +18,6 @@ public class StunnedState : EnemyState
 
     public override void Exit()
     {
-        Debug.Log($"{enemy.name}: Exit Stunned");
+        //Debug.Log($"{enemy.name}: Exit Stunned");
     }
 }

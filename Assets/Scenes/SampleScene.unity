@@ -147,7 +147,7 @@ Transform:
   m_GameObject: {fileID: 235102510}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0.867, y: 0.89, z: -4.19}
+  m_LocalPosition: {x: 0.867, y: -8.55, z: -4.19}
   m_LocalScale: {x: 17.46776, y: 2.7043, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -646,7 +646,7 @@ MonoBehaviour:
   moveSpeed: 3
   attackDamage: 10
   attackRange: 2
-  size: 2
+  size: 1
   initialHunger: 0
   hungerGrowthRate: 0.1
   CurrentHunger: 0
@@ -662,6 +662,7 @@ MonoBehaviour:
   fleeMinDuration: 2
   fleeMaintainDistance: 8
   soundInfluenceDuration: 5
+  unidentifiedSoundDanger: 0.3
   allowedSurfaces: 1
 --- !u!65 &986506384
 BoxCollider:
@@ -709,7 +710,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: 31321ba15b8f8eb4c954353edc038b1d, type: 2}
+  - {fileID: 2100000, guid: 68fa3b759d0782b42b386bc1b4c666ff, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -772,6 +773,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GroundMovement
   stepInterval: 0.5
+  destinationSampleRadius: 2
 --- !u!195 &986506389
 NavMeshAgent:
   m_ObjectHideFlags: 0
@@ -875,7 +877,7 @@ Transform:
   m_GameObject: {fileID: 986537429}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -0.63, y: 0.01, z: 2.45}
+  m_LocalPosition: {x: -0.63, y: -9.43, z: 2.45}
   m_LocalScale: {x: 1, y: 4.6235, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -989,7 +991,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_LocalScale: {x: 4.7035, y: 4.7035, z: 4.7035}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 1773153057}
@@ -1165,7 +1167,7 @@ Transform:
   m_GameObject: {fileID: 1297887496}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -1.05, y: 0.01, z: -1.14}
+  m_LocalPosition: {x: -1.05, y: -9.43, z: -1.14}
   m_LocalScale: {x: 1, y: 4.6235, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -1330,6 +1332,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GroundMovement
   stepInterval: 0.5
+  destinationSampleRadius: 2
 --- !u!195 &1336930296
 NavMeshAgent:
   m_ObjectHideFlags: 0
@@ -1409,11 +1412,12 @@ MonoBehaviour:
   roamWeightGrowthRate: 0.05
   initialRoamEndChance: 0.5
   roamEndChanceIncrease: 0.1
-  maxTargetDanger: 0.3
+  maxTargetDanger: 0.6
   fleeStartDistance: 5
   fleeMinDuration: 2
   fleeMaintainDistance: 8
   soundInfluenceDuration: 5
+  unidentifiedSoundDanger: 0.3
   allowedSurfaces: 1
 --- !u!65 &1336930300
 BoxCollider:
@@ -1549,7 +1553,7 @@ Transform:
   m_GameObject: {fileID: 1395787208}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 2.47, y: 0.01, z: 0}
+  m_LocalPosition: {x: 2.47, y: -9.43, z: 0}
   m_LocalScale: {x: 1, y: 4.6235, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -1661,7 +1665,7 @@ Transform:
   m_GameObject: {fileID: 1584445134}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0.867, y: 0.89, z: 3.83}
+  m_LocalPosition: {x: 0.867, y: -8.55, z: 3.83}
   m_LocalScale: {x: 17.46776, y: 2.7043, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []

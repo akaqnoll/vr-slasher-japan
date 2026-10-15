@@ -9,7 +9,7 @@ public class AttackState : EnemyState
 
     public override void Enter()
     {
-        Debug.Log($"{enemy.name}: Enter Attack");
+        //Debug.Log($"{enemy.name}: Enter Attack");
 
         TryStartAttack();
     }
@@ -25,7 +25,7 @@ public class AttackState : EnemyState
     {
         controller.Attack?.CancelAttack();
 
-        Debug.Log($"{enemy.name}: Exit Attack");
+        //Debug.Log($"{enemy.name}: Exit Attack");
     }
 
     private void TryStartAttack()

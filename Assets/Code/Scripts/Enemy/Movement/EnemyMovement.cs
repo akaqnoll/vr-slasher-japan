@@ -8,4 +8,10 @@ public abstract class EnemyMovement : MonoBehaviour
     public abstract void Stop();
 
     public abstract bool HasReachedDestination { get; }
+
+    public virtual bool TryMoveTo(Vector3 destination)
+    {
+        MoveTo(destination);
+        return true;
+    }
 }

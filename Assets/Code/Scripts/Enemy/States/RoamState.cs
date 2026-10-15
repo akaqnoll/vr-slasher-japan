@@ -12,7 +12,7 @@ public class RoamState : EnemyState
 
     public override void Enter()
     {
-        Debug.Log($"{enemy.name}: enter Roam");
+        //Debug.Log($"{enemy.name}: enter Roam");
         ChooseDestination();
     }
 
@@ -42,7 +42,7 @@ public class RoamState : EnemyState
     {
         controller.Movement?.Stop();
         hasDestination = false;
-        Debug.Log($"{enemy.name}: exit Roam");
+        //Debug.Log($"{enemy.name}: exit Roam");
     }
 
     private void ChooseDestination()

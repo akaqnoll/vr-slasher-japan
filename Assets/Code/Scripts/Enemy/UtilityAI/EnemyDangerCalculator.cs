@@ -7,9 +7,7 @@ public static class EnemyDangerCalculator
     private const float MaxObservedKills = 3f;
     private const float MaxSuccessfulHitsReceived = 5f;
 
-    public static float Calculate(
-        Enemy observer,
-        EnemyMemory memory)
+    public static float Calculate(Enemy observer, EnemyMemory memory)
     {
         if (observer == null || memory == null || memory.Target == null) return 0f;
 
@@ -40,5 +38,24 @@ public static class EnemyDangerCalculator
             receivedHitsFactor * observer.ReceivedHitsWeight;
 
         return Mathf.Clamp01(danger / totalWeight);
+    }
+
+    public static bool TryCalculateSoundDanger(Enemy observer, EnemySoundMemory soundMemory, out float danger, out float freshness)
+    {
+        danger = 0f;
+        freshness = 0f;
+
+        if (observer == null || soundMemory == null || observer.SoundInfluenceDuration <= 0f) return false;
+
+        float elapsedTime = Mathf.Max(0f, Time.time - soundMemory.LastHeardTime);
+
+        if (elapsedTime >= observer.SoundInfluenceDuration) return false;
+
+        freshness = 1f - Mathf.Clamp01(elapsedTime / observer.SoundInfluenceDuration);
+
+        if (soundMemory.HasIdentifiedSource && soundMemory.LinkedMemory != null) danger = Calculate(observer, soundMemory.LinkedMemory);
+        else danger = observer.UnidentifiedSoundDanger;
+
+        return danger > 0f && freshness > 0f;
     }
 }
