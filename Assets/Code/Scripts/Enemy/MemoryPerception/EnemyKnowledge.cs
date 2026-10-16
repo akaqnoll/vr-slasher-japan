@@ -34,4 +34,25 @@ public class EnemyKnowledge : MonoBehaviour
     {
         memories.RemoveAll(memory => memory.Target == null);
     }
+
+    public void RecordSuccessfulAttack(Transform attacker)
+{
+    if (attacker == null) return;
+
+    GetOrCreateMemory(attacker).RecordSuccessfulAttack();
+}
+
+    public void RecordObservedKill(Transform killer)
+    {
+        if (killer == null) return;
+
+        GetOrCreateMemory(killer).RecordObservedKill();
+    }
+
+    public void RecordSuccessfulHitReceived(Transform target)
+    {
+        if (target == null) return;
+
+        GetOrCreateMemory(target).RecordSuccessfulHitReceived();
+    }
 }

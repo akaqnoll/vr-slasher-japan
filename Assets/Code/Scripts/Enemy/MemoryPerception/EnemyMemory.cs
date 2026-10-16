@@ -20,4 +20,19 @@ public class EnemyMemory
     {
         LastKnownPosition = Target.position;
     }
+
+    public void RecordSuccessfulAttack()
+    {
+        SuccessfulAttacks++;
+    }
+
+    public void RecordObservedKill()
+    {
+        ObservedKills++;
+    }
+
+    public void RecordSuccessfulHitReceived()
+    {
+        SuccessfulHitsReceived++;
+    }
 }
