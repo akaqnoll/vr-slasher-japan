@@ -5,9 +5,16 @@ using UnityEngine.InputSystem;
 public class PlayerController : MonoBehaviour
 {
     [Header("Movement")]
-    [SerializeField] private float moveSpeed = 7f;
-    [SerializeField] private float acceleration = 20f;
-    [SerializeField] private float deceleration = 15f;
+    [SerializeField, Min(0f)] private float moveSpeed = 7f;
+    [SerializeField, Min(0f)] private float sprintSpeed = 11f;
+
+    [Header("Jump")]
+    [SerializeField, Min(0f)] private float jumpHeight = 2f;
+
+    [Header("Air Dash")]
+    [SerializeField, Min(0)] private int maxAirDashes = 1;
+    [SerializeField, Min(0f)] private float airDashSpeed = 18f;
+    [SerializeField, Min(0f)] private float airDashDuration = 0.18f;
 
     [Header("Look")]
     [SerializeField] private Transform cameraPivot;
@@ -16,20 +23,26 @@ public class PlayerController : MonoBehaviour
 
     private CharacterController characterController;
     private Vector2 moveInput;
-    private Vector2 lookInput;
-    private Vector3 horizontalVelocity;
     private float verticalVelocity;
     private float cameraPitch;
+    private bool dashHeld;
+    private int remainingAirDashes;
+    private float airDashTimer;
+    private Vector3 airDashDirection;
+    private bool wasGrounded;
+
+    public int RemainingAirDashes => remainingAirDashes;
 
     private void Awake()
     {
         characterController = GetComponent<CharacterController>();
+        wasGrounded = characterController.isGrounded;
+        remainingAirDashes = maxAirDashes;
     }
 
     private void Update()
     {
         UpdateMovement();
-        UpdateLook();
     }
 
     public void OnMove(InputAction.CallbackContext context)
@@ -39,33 +52,93 @@ public class PlayerController : MonoBehaviour
 
     public void OnLook(InputAction.CallbackContext context)
     {
-        lookInput = context.ReadValue<Vector2>();
-    }
+        Vector2 lookInput = context.ReadValue<Vector2>();
 
-    private void UpdateMovement()
-    {
-        Vector3 inputDirection = transform.right * moveInput.x + transform.forward * moveInput.y;
-        inputDirection = Vector3.ClampMagnitude(inputDirection, 1f);
-
-        Vector3 targetVelocity = inputDirection * moveSpeed;
-        float rate = inputDirection.sqrMagnitude > 0f ? acceleration : deceleration;
-
-        horizontalVelocity = Vector3.MoveTowards(horizontalVelocity, targetVelocity, rate * Time.deltaTime);
-
-        if (characterController.isGrounded && verticalVelocity < 0f) verticalVelocity = -2f;
-        else verticalVelocity += Physics.gravity.y * Time.deltaTime;
-
-        Vector3 velocity = horizontalVelocity + Vector3.up * verticalVelocity;
-        characterController.Move(velocity * Time.deltaTime);
-    }
-
-    private void UpdateLook()
-    {
         transform.Rotate(Vector3.up * lookInput.x * mouseSensitivity);
 
         cameraPitch -= lookInput.y * mouseSensitivity;
         cameraPitch = Mathf.Clamp(cameraPitch, -maxLookAngle, maxLookAngle);
 
         if (cameraPivot != null) cameraPivot.localRotation = Quaternion.Euler(cameraPitch, 0f, 0f);
+    }
+
+    public void OnJump(InputAction.CallbackContext context)
+    {
+        if (!context.performed || !characterController.isGrounded) return;
+
+        verticalVelocity = Mathf.Sqrt(jumpHeight * -2f * Physics.gravity.y);
+    }
+
+    public void OnDash(InputAction.CallbackContext context)
+    {
+        if (context.started) dashHeld = true;
+        if (context.performed) TryStartAirDash();
+        if (context.canceled) dashHeld = false;
+    }
+
+    private void UpdateMovement()
+    {
+        bool grounded = characterController.isGrounded;
+
+        if (grounded) airDashTimer = 0f;
+        if (grounded && verticalVelocity < 0f) verticalVelocity = -2f;
+        else verticalVelocity += Physics.gravity.y * Time.deltaTime;
+
+        Vector3 direction = transform.right * moveInput.x + transform.forward * moveInput.y;
+        direction = Vector3.ClampMagnitude(direction, 1f);
+
+        Vector3 horizontalVelocity;
+
+        if (!grounded && airDashTimer > 0f)
+        {
+            horizontalVelocity = airDashDirection * airDashSpeed;
+            airDashTimer = Mathf.Max(0f, airDashTimer - Time.deltaTime);
+        }
+        else
+        {
+            float currentSpeed = grounded && dashHeld ? sprintSpeed : moveSpeed;
+            horizontalVelocity = direction * currentSpeed;
+        }
+
+        Vector3 velocity = horizontalVelocity;
+        velocity.y = verticalVelocity;
+
+        characterController.Move(velocity * Time.deltaTime);
+        bool groundedAfterMove = characterController.isGrounded;
+
+        if (groundedAfterMove && !wasGrounded) OnLanded();
+        wasGrounded = groundedAfterMove;
+    }
+
+    private void TryStartAirDash()
+    {
+        if (characterController.isGrounded || remainingAirDashes <= 0 || airDashDuration <= 0f) return;
+
+        Vector3 direction = transform.right * moveInput.x + transform.forward * moveInput.y;
+        direction.y = 0f;
+
+        if (direction.sqrMagnitude < 0.001f) direction = transform.forward;
+
+        direction.y = 0f;
+        if (direction.sqrMagnitude < 0.001f) return;
+
+        airDashDirection = direction.normalized;
+        airDashTimer = airDashDuration;
+        remainingAirDashes--;
+    }
+
+    public void RestoreAirDash()
+    {
+        remainingAirDashes = Mathf.Min(remainingAirDashes + 1, maxAirDashes);
+    }
+
+    public void RestoreAllAirDashes()
+    {
+        remainingAirDashes = maxAirDashes;
+    }
+
+    private void OnLanded()
+    {
+        RestoreAllAirDashes();
     }
 }
