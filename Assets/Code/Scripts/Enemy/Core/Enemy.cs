@@ -90,7 +90,7 @@ public class Enemy : MonoBehaviour, ITarget, IDamageDealer
 
         if (currentHealth <= 0f)
         {
-            currentHealth = 0f;
+            currentHealth = 0f; //unneccessary
             Die();
         }
     }

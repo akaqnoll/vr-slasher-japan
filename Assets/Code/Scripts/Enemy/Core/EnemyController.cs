@@ -216,7 +216,7 @@ public class EnemyController : MonoBehaviour
         soundMemory.LinkToMemory(enemyMemory);
     }
 
-    private void HandleSoundHeard(EnemySoundEvent soundEvent)
+    private void HandleSoundHeard(SoundEvent soundEvent)
     {
         bool wasKnownSource = soundKnowledge.HasMemory(soundEvent.SoundSourceId);
 
@@ -242,11 +242,13 @@ public class EnemyController : MonoBehaviour
     private void OnEnable()
     {
         AttackHitbox.SuccessfulHit += HandleSuccessfulHit;
+        if (perception != null) perception.SoundHeard += HandleSoundHeard;
     }
 
     private void OnDisable()
     {
         AttackHitbox.SuccessfulHit -= HandleSuccessfulHit;
+        if (perception != null) perception.SoundHeard -= HandleSoundHeard;
     }
 
     private void HandleSuccessfulHit(Transform attacker, Transform victim, bool victimDied)

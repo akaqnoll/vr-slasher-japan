@@ -2,11 +2,11 @@
 using UnityEngine;
 using UnityEngine.AI;
 
-[RequireComponent(typeof(NavMeshAgent), typeof(EnemySoundEmitter))]
+[RequireComponent(typeof(NavMeshAgent), typeof(SoundEmitter))]
 public class GroundMovement : EnemyMovement
 {
     private NavMeshAgent agent;
-    private EnemySoundEmitter soundEmitter;
+    private SoundEmitter soundEmitter;
     private bool hasDestination;
 
     [SerializeField, Min(0.05f)] private float stepInterval = 0.5f;
@@ -23,16 +23,14 @@ public class GroundMovement : EnemyMovement
     private void Awake()
     {
         agent = GetComponent<NavMeshAgent>();
-        soundEmitter = GetComponent<EnemySoundEmitter>();
+        soundEmitter = GetComponent<SoundEmitter>();
     }
 
     private void Update()
     {
         if (agent == null || soundEmitter == null) return;
 
-        bool isMoving = agent.isOnNavMesh &&
-                        !agent.isStopped &&
-                        agent.velocity.sqrMagnitude > 0.01f;
+        bool isMoving = agent.isOnNavMesh && !agent.isStopped && agent.velocity.sqrMagnitude > 0.01f;
 
         if (!isMoving)
         {
@@ -44,7 +42,8 @@ public class GroundMovement : EnemyMovement
 
         if (stepTimer <= 0f)
         {
-            soundEmitter.EmitStep();
+            soundEmitter.EmitStep(); // event
+            // here ALSO: play stem sound, BUT i think we will play step sound WHEN the foot touches the floor - therefore in IK
             stepTimer = stepInterval;
         }
     }
@@ -66,16 +65,13 @@ public class GroundMovement : EnemyMovement
 
     public override bool TryMoveTo(Vector3 destination)
     {
-        if (agent == null || !agent.enabled || !agent.isOnNavMesh)
-            return false;
+        if (agent == null || !agent.enabled || !agent.isOnNavMesh) return false;
 
-        if (!NavMesh.SamplePosition(destination, out NavMeshHit hit, destinationSampleRadius, agent.areaMask))
-            return false;
+        if (!NavMesh.SamplePosition(destination, out NavMeshHit hit, destinationSampleRadius, agent.areaMask)) return false;
 
         NavMeshPath path = new NavMeshPath();
 
-        if (!agent.CalculatePath(hit.position, path) || path.status != NavMeshPathStatus.PathComplete)
-            return false;
+        if (!agent.CalculatePath(hit.position, path) || path.status != NavMeshPathStatus.PathComplete) return false;
 
         agent.isStopped = false;
         return agent.SetPath(path);

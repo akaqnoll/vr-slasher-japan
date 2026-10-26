@@ -10,15 +10,15 @@ public class EnemySoundMemory
 
     public bool HasIdentifiedSource => LinkedMemory != null;
 
-    public EnemySoundMemory(EnemySoundEvent soundEvent)
+    public EnemySoundMemory(SoundEvent soundEvent)
     {
         SoundSourceId = soundEvent.SoundSourceId;
         UpdateFromSound(soundEvent);
     }
 
-    public void UpdateFromSound(EnemySoundEvent soundEvent)
+    public void UpdateFromSound(SoundEvent soundEvent)
     {
-        if (soundEvent.SoundSourceId != SoundSourceId)  return;
+        if (soundEvent.SoundSourceId != SoundSourceId) return;
 
         LastKnownPosition = soundEvent.Position;
         Radius = soundEvent.Radius;

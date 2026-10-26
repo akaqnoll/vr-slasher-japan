@@ -63,10 +63,10 @@ public class EnemyPerception : MonoBehaviour
         return CanSeeTarget(attacker) && CanSeeTarget(victim);
     }
 
-    public void HearSound(EnemySoundEvent soundEvent)
+    public void HearSound(SoundEvent soundEvent)
     { 
         SoundHeard?.Invoke(soundEvent);
     }
 
-    public event System.Action<EnemySoundEvent> SoundHeard;
+    public event System.Action<SoundEvent> SoundHeard;
 }

@@ -1,11 +1,11 @@
 
 using UnityEngine;
 
-[RequireComponent(typeof(Enemy))]
-public class EnemySoundEmitter : MonoBehaviour
+public class SoundEmitter : MonoBehaviour
 {
     private static int nextSoundSourceId = 1;
     private int soundSourceId;
+    private ITarget target;
 
     public int SoundSourceId => soundSourceId;
 
@@ -18,13 +18,13 @@ public class EnemySoundEmitter : MonoBehaviour
     private void Awake()
     {
         soundSourceId = nextSoundSourceId++;
+        target = GetComponent<ITarget>();
     }
 
     //emit step shouldnt be here it should be directly in the groundmovement but calling for EmitSound stepradius
     //or разделение приват/публик
     public void EmitStep()
     {
-        //Debug.Log($"{name}: emitting step at {transform.position}", this);
         EmitSound(stepRadius);
     }
 
@@ -45,7 +45,22 @@ public class EnemySoundEmitter : MonoBehaviour
 
     private void EmitSound(float radius)
     {
-        EnemySoundEvent soundEvent = new EnemySoundEvent(soundSourceId, transform.position, radius);
-        EnemySoundSystem.ReportSound(soundEvent);
+        SoundEvent soundEvent = new SoundEvent(soundSourceId, transform.position, radius);
+        SoundSystem.ReportSound(soundEvent);
+    }
+
+    private void OnEnable()
+    {
+        if (target != null) target.HitReceived += HandleHitReceived;
+    }
+
+    private void OnDisable()
+    {
+        if (target != null) target.HitReceived -= HandleHitReceived;
+    }
+
+    private void HandleHitReceived(GameObject source)
+    {
+        EmitTookDamage();
     }
 }

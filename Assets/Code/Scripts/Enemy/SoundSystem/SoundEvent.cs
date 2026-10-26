@@ -1,13 +1,13 @@
 using UnityEngine;
 
-public readonly struct EnemySoundEvent
+public readonly struct SoundEvent
 {
     public int SoundSourceId { get; }
     public Vector3 Position { get; }
     public float Radius { get; }
     public float Timestamp { get; }
 
-    public EnemySoundEvent(int soundSourceId, Vector3 position, float radius)
+    public SoundEvent(int soundSourceId, Vector3 position, float radius)
     {
         SoundSourceId = soundSourceId;
         Position = position;

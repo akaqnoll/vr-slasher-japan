@@ -4,9 +4,10 @@ using UnityEngine;
 public class EnemySoundKnowledge : MonoBehaviour
 {
     private readonly List<EnemySoundMemory> memories = new List<EnemySoundMemory>();
+
     public IReadOnlyList<EnemySoundMemory> Memories => memories;
 
-    public void RememberSound(EnemySoundEvent soundEvent)
+    public void RememberSound(SoundEvent soundEvent)
     {
         EnemySoundMemory memory = memories.Find(item => item.SoundSourceId == soundEvent.SoundSourceId);
 
@@ -19,11 +20,11 @@ public class EnemySoundKnowledge : MonoBehaviour
         memories.Add(new EnemySoundMemory(soundEvent));
     }
 
-    public bool TryLinkVisibleSource(EnemySoundEvent soundEvent, Transform visibleTarget, EnemyMemory enemyMemory, float positionTolerance)
+    public bool TryLinkVisibleSource(SoundEvent soundEvent, Transform visibleTarget, EnemyMemory enemyMemory, float positionTolerance)
     {
         if (visibleTarget == null || enemyMemory == null) return false;
 
-        EnemySoundEmitter emitter = visibleTarget.GetComponentInParent<EnemySoundEmitter>();
+        SoundEmitter emitter = visibleTarget.GetComponentInParent<SoundEmitter>();
         if (emitter == null || emitter.SoundSourceId != soundEvent.SoundSourceId) return false;
 
         if (Vector3.Distance(visibleTarget.position, soundEvent.Position) > positionTolerance) return false;

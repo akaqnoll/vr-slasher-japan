@@ -1,9 +1,9 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-public static class EnemySoundSystem
+public static class SoundSystem
 {
-    public static void ReportSound(EnemySoundEvent soundEvent)
+    public static void ReportSound(SoundEvent soundEvent)
     {
         Collider[] colliders = Physics.OverlapSphere(soundEvent.Position, soundEvent.Radius, ~0, QueryTriggerInteraction.Ignore);
 
@@ -15,12 +15,14 @@ public static class EnemySoundSystem
             if (perception == null) continue;
             if (!notifiedListeners.Add(perception)) continue;
 
-            EnemySoundEmitter listenerEmitter = perception.GetComponentInParent<EnemySoundEmitter>();
-            //cant hear myself
+            SoundEmitter listenerEmitter = perception.GetComponentInParent<SoundEmitter>();
+
+            // The source cannot hear its own sound.
             if (listenerEmitter != null && listenerEmitter.SoundSourceId == soundEvent.SoundSourceId) continue;
 
             float distance = Vector3.Distance(perception.transform.position, soundEvent.Position);
             if (distance > soundEvent.Radius) continue;
+
             perception.HearSound(soundEvent);
         }
     }
