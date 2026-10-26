@@ -55,4 +55,14 @@ public class EnemyKnowledge : MonoBehaviour
 
         GetOrCreateMemory(target).RecordSuccessfulHitReceived();
     }
+
+    public void RecordObservedSuccessfulHit(Transform attacker, Transform victim, bool victimDied)
+    {
+        if (attacker == null || victim == null || attacker == victim) return;
+
+        RecordSuccessfulAttack(attacker);
+        RecordSuccessfulHitReceived(victim);
+
+        if (victimDied) RecordObservedKill(attacker);
+    }
 }

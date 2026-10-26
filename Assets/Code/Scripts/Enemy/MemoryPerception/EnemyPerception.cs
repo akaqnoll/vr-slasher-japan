@@ -56,6 +56,13 @@ public class EnemyPerception : MonoBehaviour
         return visibleTargets;
     }
 
+    public bool CanSeeCombatEvent(Transform attacker, Transform victim)
+    {
+        if (attacker == null || victim == null || attacker == victim) return false;
+
+        return CanSeeTarget(attacker) && CanSeeTarget(victim);
+    }
+
     public void HearSound(EnemySoundEvent soundEvent)
     { 
         SoundHeard?.Invoke(soundEvent);

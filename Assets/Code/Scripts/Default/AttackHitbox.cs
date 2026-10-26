@@ -1,9 +1,12 @@
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 
 [RequireComponent(typeof(Collider))]
 public class AttackHitbox : MonoBehaviour
 {
+    public static event Action<Transform, Transform, bool> SuccessfulHit;
+
     private Collider hitbox;
     private ITarget attackOwner;
     private IDamageDealer damageDealer;
@@ -41,12 +44,19 @@ public class AttackHitbox : MonoBehaviour
         if (target.TargetTransform == attackOwner.TargetTransform) return;
         if (!hitTargets.Add(target)) return;
 
+        float previousHealth = target.CurrentHealth;
+
         target.TakeDamage(damageDealer.AttackDamage, attackOwner.TargetTransform.gameObject);
 
-        if (attackOwner is Enemy enemy)
+        if (target.CurrentHealth < previousHealth)
         {
-            enemy.ReduceHunger(enemy.HungerReductionOnHit);
+            bool victimDied = !target.IsAlive;
+
+            SuccessfulHit?.Invoke(attackOwner.TargetTransform, target.TargetTransform, victimDied);
+
+            if (attackOwner is Enemy enemy) enemy.ReduceHunger(enemy.HungerReductionOnHit);
         }
+
         DisableHitbox();
     }
 }

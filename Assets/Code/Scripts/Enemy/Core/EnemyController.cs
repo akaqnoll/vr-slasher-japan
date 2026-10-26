@@ -122,6 +122,17 @@ public class EnemyController : MonoBehaviour
         if (CurrentTarget != null && (CurrentTarget.Target == null || !visibleTargets.Contains(CurrentTarget.Target))) SetCurrentTarget(null);
     }
 
+    public void TryRecordObservedSuccessfulHit(Transform attacker, Transform victim, bool victimDied)
+    {
+        if (attacker == null || victim == null) return;
+        if (perception == null || knowledge == null) return;
+
+        if (!perception.CanSeeCombatEvent(attacker, victim)) return;
+
+        knowledge.RecordObservedSuccessfulHit(attacker, victim, victimDied);
+    }
+
+
     public void ChangeState(IEnemyState newState)
     {
         if (newState == null) return;
@@ -227,54 +238,6 @@ public class EnemyController : MonoBehaviour
             }
         }
     }
-
-    /*public bool TryGetFleeThreatPosition(out Vector3 threatPosition)
-    {
-        threatPosition = Vector3.zero;
-        float bestScore = 0f;
-
-        if (enemy.FleeStartDistance <= 0f) return false;
-
-        foreach (Transform target in perception.VisibleTargets)
-        {
-            if (target == null) continue;
-
-            float distance = Vector3.Distance(transform.position, target.position);
-            float score = Mathf.Clamp01(Mathf.Exp(-distance / enemy.FleeStartDistance));
-
-            if (score > bestScore)
-            {
-                bestScore = score;
-                threatPosition = target.position;
-            }
-        }
-
-        foreach (EnemySoundMemory soundMemory in soundKnowledge.Memories)
-        {
-            if (!soundMemory.HasIdentifiedSource || soundMemory.LinkedMemory == null) continue;
-
-            float elapsedTime = Time.time - soundMemory.LastHeardTime;
-            if (elapsedTime > enemy.SoundInfluenceDuration) continue;
-
-            float danger = EnemyDangerCalculator.Calculate(enemy, soundMemory.LinkedMemory);
-            if (danger < enemy.MaxTargetDanger) continue;
-
-            float distance = Vector3.Distance(transform.position, soundMemory.LastKnownPosition);
-            float proximityScore = Mathf.Exp(-distance / enemy.FleeStartDistance);
-            float freshnessScore = 1f - Mathf.Clamp01(elapsedTime / enemy.SoundInfluenceDuration);
-            float score = proximityScore * freshnessScore;
-
-            if (score > bestScore)
-            {
-                bestScore = score;
-                threatPosition = soundMemory.LastKnownPosition;
-            }
-        }
-
-        return bestScore > 0f;
-    } */
-
-    
 
 
 
