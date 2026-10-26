@@ -239,6 +239,26 @@ public class EnemyController : MonoBehaviour
         }
     }
 
+    private void OnEnable()
+    {
+        AttackHitbox.SuccessfulHit += HandleSuccessfulHit;
+    }
+
+    private void OnDisable()
+    {
+        AttackHitbox.SuccessfulHit -= HandleSuccessfulHit;
+    }
+
+    private void HandleSuccessfulHit(Transform attacker, Transform victim, bool victimDied)
+    {
+        if (attacker == null || victim == null) return;
+
+        // they are not the ones who see but the ones who take part
+        if (attacker == transform || victim == transform) return;
+
+        TryRecordObservedSuccessfulHit(attacker, victim, victimDied);
+    }
+
 
 
 
