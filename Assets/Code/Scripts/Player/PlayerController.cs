@@ -2,6 +2,7 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 
 [RequireComponent(typeof(CharacterController))]
+[RequireComponent(typeof(SoundEmitter))]
 public class PlayerController : MonoBehaviour
 {
     [Header("Movement")]
@@ -20,6 +21,12 @@ public class PlayerController : MonoBehaviour
     [SerializeField] private Transform cameraPivot;
     [SerializeField] private float mouseSensitivity = 0.1f;
     [SerializeField] private float maxLookAngle = 85f;
+    [SerializeField] private PlayerGrapple playerGrapple;
+
+    [Header("Footsteps")]
+    [SerializeField, Min(0.05f)] private float stepInterval = 0.5f;
+    private SoundEmitter soundEmitter;
+    private float stepTimer;
 
     private CharacterController characterController;
     private Vector2 moveInput;
@@ -38,6 +45,8 @@ public class PlayerController : MonoBehaviour
         characterController = GetComponent<CharacterController>();
         wasGrounded = characterController.isGrounded;
         remainingAirDashes = maxAirDashes;
+        soundEmitter = GetComponent<SoundEmitter>();
+        //if (playerGrapple == null) playerGrapple = GetComponent<PlayerGrapple>();
     }
 
     private void Update()
@@ -64,6 +73,7 @@ public class PlayerController : MonoBehaviour
 
     public void OnJump(InputAction.CallbackContext context)
     {
+        if (playerGrapple != null && playerGrapple.IsGrappling) return;
         if (!context.performed || !characterController.isGrounded) return;
 
         verticalVelocity = Mathf.Sqrt(jumpHeight * -2f * Physics.gravity.y);
@@ -71,6 +81,12 @@ public class PlayerController : MonoBehaviour
 
     public void OnDash(InputAction.CallbackContext context)
     {
+        if (playerGrapple != null && playerGrapple.IsGrappling)
+        {
+            if (context.canceled) dashHeld = false;
+            return;
+        }
+
         if (context.started) dashHeld = true;
         if (context.performed) TryStartAirDash();
         if (context.canceled) dashHeld = false;
@@ -79,6 +95,18 @@ public class PlayerController : MonoBehaviour
     private void UpdateMovement()
     {
         bool grounded = characterController.isGrounded;
+        if (playerGrapple != null && playerGrapple.IsGrappling)
+        {
+            verticalVelocity = 0f;
+            airDashTimer = 0f;
+            dashHeld = false;
+            stepTimer = 0f;
+
+            
+            if (grounded && !wasGrounded) OnLanded();
+            wasGrounded = grounded;
+            return;
+        }
 
         if (grounded) airDashTimer = 0f;
         if (grounded && verticalVelocity < 0f) verticalVelocity = -2f;
@@ -105,6 +133,21 @@ public class PlayerController : MonoBehaviour
 
         characterController.Move(velocity * Time.deltaTime);
         bool groundedAfterMove = characterController.isGrounded;
+
+        Vector3 actualHorizontalVelocity = characterController.velocity;
+        actualHorizontalVelocity.y = 0f;
+
+        if (groundedAfterMove && actualHorizontalVelocity.sqrMagnitude > 0.01f)
+        {
+            stepTimer -= Time.deltaTime;
+
+            if (stepTimer <= 0f)
+            {
+                soundEmitter.EmitStep();
+                stepTimer = stepInterval;
+            }
+        }
+        else stepTimer = 0f;
 
         if (groundedAfterMove && !wasGrounded) OnLanded();
         wasGrounded = groundedAfterMove;

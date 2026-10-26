@@ -1,4 +1,3 @@
-
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -20,9 +19,12 @@ public class PlayerGrapple : MonoBehaviour
     private bool isGrappling;
     private bool hasGrapple = false;
     public bool IsGrappling => isGrappling;
+    private SoundEmitter soundEmitter;
 
     private void Awake()
     {
+        soundEmitter = GetComponent<SoundEmitter>();
+
         if (characterController == null)
             characterController = GetComponent<CharacterController>();
 
@@ -87,6 +89,7 @@ public class PlayerGrapple : MonoBehaviour
         currentTarget = target;
         grapplePointLocal = target.transform.InverseTransformPoint(hit.point);
         isGrappling = true;
+        soundEmitter.EmitSpecial();
 
         if (grappleLine != null)
         {
