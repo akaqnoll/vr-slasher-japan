@@ -1,6 +1,7 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
 
+[RequireComponent(typeof(PlayerAudio))]
 public class PlayerGrapple : MonoBehaviour
 {
     [Header("References")]
@@ -20,6 +21,7 @@ public class PlayerGrapple : MonoBehaviour
     private Vector3 grapplePointLocal;
     private GrappleTarget currentTarget;
     private GrappleProjectile activeHook;
+    private PlayerAudio playerAudio;
     private bool isHookFlying;
     private bool isGrappling;
     
@@ -30,6 +32,7 @@ public class PlayerGrapple : MonoBehaviour
     private void Awake()
     {
         soundEmitter = GetComponent<SoundEmitter>();
+        playerAudio = GetComponent<PlayerAudio>();
 
         if (characterController == null)
             characterController = GetComponent<CharacterController>();
@@ -48,7 +51,7 @@ public class PlayerGrapple : MonoBehaviour
 
         if (activeHook == null || grappleOrigin == null)
         {
-            StopGrapple();
+            StopGrapple(true);
             return;
         }
 
@@ -60,7 +63,7 @@ public class PlayerGrapple : MonoBehaviour
 
         if (currentTarget == null || characterController == null)
         {
-            StopGrapple();
+            StopGrapple(true);
             return;
         }
 
@@ -70,7 +73,7 @@ public class PlayerGrapple : MonoBehaviour
 
         if (distance <= stopDistance)
         {
-            StopGrapple();
+            StopGrapple(true);
             return;
         }
 
@@ -92,6 +95,8 @@ public class PlayerGrapple : MonoBehaviour
 
         activeHook = Instantiate(hookPrefab, grappleOrigin.position, Quaternion.LookRotation(grappleOrigin.forward));
         activeHook.Launch(this, grappleOrigin.forward, hookSpeed, maxDistance, raycastLayers);
+        isHookFlying = true;
+        playerAudio.PlayGrappleLaunch();
 
         isHookFlying = true;
 
@@ -128,6 +133,8 @@ public class PlayerGrapple : MonoBehaviour
         isHookFlying = false;
         isGrappling = false;
 
+        playerAudio?.StopGrappleLoops();
+
         if (grappleLine != null)
             grappleLine.enabled = false;
     }
@@ -140,16 +147,23 @@ public class PlayerGrapple : MonoBehaviour
         grappleLine.SetPosition(1, endPoint);
     }
 
-    private void StopGrapple()
+    private void StopGrapple(bool reachedTarget = false)
     {
+        bool wasGrappling = isGrappling;
+
         isHookFlying = false;
         isGrappling = false;
         currentTarget = null;
 
         if (activeHook != null)
-            Destroy(activeHook.gameObject);
+            activeHook.Release();
 
         activeHook = null;
+
+        if (wasGrappling)
+            playerAudio?.EndGrapple(reachedTarget);
+        else
+            playerAudio?.StopGrappleLoops();
 
         if (grappleLine != null)
             grappleLine.enabled = false;

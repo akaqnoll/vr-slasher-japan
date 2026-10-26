@@ -3189,6 +3189,7 @@ GameObject:
   - component: {fileID: 1630192649}
   - component: {fileID: 1630192648}
   - component: {fileID: 1630192650}
+  - component: {fileID: 1630192651}
   m_Layer: 0
   m_Name: Player
   m_TagString: Untagged
@@ -3282,7 +3283,7 @@ MonoBehaviour:
   cameraPivot: {fileID: 1142197267}
   mouseSensitivity: 0.1
   maxLookAngle: 85
-  playerGrapple: {fileID: 0}
+  playerGrapple: {fileID: 1630192647}
   stepInterval: 0.5
 --- !u!114 &1630192645
 MonoBehaviour:
@@ -3547,6 +3548,7 @@ MonoBehaviour:
   raycastLayers:
     serializedVersion: 2
     m_Bits: 65
+  hasGrapple: 1
 --- !u!114 &1630192648
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3591,6 +3593,32 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerAttack
   animator: {fileID: 919132148165440276}
+--- !u!114 &1630192651
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1630192638}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 87990e861c4c38249b5a5ffce3c02936, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerAudio
+  oneShotSource: {fileID: 0}
+  jumpClip: {fileID: 0}
+  dashClips: []
+  landingClips: []
+  damageClips: []
+  grappleOneShotSource: {fileID: 0}
+  grappleFlightLoopSource: {fileID: 0}
+  grapplePullLoopSource: {fileID: 0}
+  grappleLaunchClickClip: {fileID: 0}
+  grappleFlightWinchClips: []
+  grappleAttachClickClip: {fileID: 0}
+  grapplePullWinchClips: []
+  grappleCompletedClip: {fileID: 0}
+  grappleReleasedClip: {fileID: 0}
 --- !u!1 &1637841643
 GameObject:
   m_ObjectHideFlags: 0
@@ -4160,6 +4188,7 @@ GameObject:
   - component: {fileID: 1907327088}
   - component: {fileID: 1907327087}
   - component: {fileID: 1907327097}
+  - component: {fileID: 1907327098}
   m_Layer: 3
   m_Name: STAS
   m_TagString: Untagged
@@ -4391,6 +4420,26 @@ Rigidbody:
   m_Interpolate: 0
   m_Constraints: 0
   m_CollisionDetection: 0
+--- !u!114 &1907327098
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1907327085}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 87d1518b0fc89374eb84b126803e9de3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EnemyAudio
+  oneShotSource: {fileID: 0}
+  loopSource: {fileID: 0}
+  attackClips: []
+  damageClips: []
+  deathClips: []
+  chaseLoopClip: {fileID: 0}
+  fleeLoopClip: {fileID: 0}
+  roamLoopClip: {fileID: 0}
 --- !u!1 &1931303746
 GameObject:
   m_ObjectHideFlags: 0

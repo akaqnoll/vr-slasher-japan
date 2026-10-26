@@ -26,6 +26,7 @@ public class PlayerController : MonoBehaviour
     [Header("Footsteps")]
     [SerializeField, Min(0.05f)] private float stepInterval = 0.5f;
     private SoundEmitter soundEmitter;
+    private PlayerAudio playerAudio;
     private float stepTimer;
 
     private CharacterController characterController;
@@ -46,6 +47,7 @@ public class PlayerController : MonoBehaviour
         wasGrounded = characterController.isGrounded;
         remainingAirDashes = maxAirDashes;
         soundEmitter = GetComponent<SoundEmitter>();
+        playerAudio = GetComponent<PlayerAudio>();
         //if (playerGrapple == null) playerGrapple = GetComponent<PlayerGrapple>();
     }
 
@@ -77,6 +79,7 @@ public class PlayerController : MonoBehaviour
         if (!context.performed || !characterController.isGrounded) return;
 
         verticalVelocity = Mathf.Sqrt(jumpHeight * -2f * Physics.gravity.y);
+        playerAudio?.PlayJump();
     }
 
     public void OnDash(InputAction.CallbackContext context)
@@ -168,6 +171,7 @@ public class PlayerController : MonoBehaviour
         airDashDirection = direction.normalized;
         airDashTimer = airDashDuration;
         remainingAirDashes--;
+        playerAudio?.PlayDash();
     }
 
     public void RestoreAirDash()
@@ -183,5 +187,6 @@ public class PlayerController : MonoBehaviour
     private void OnLanded()
     {
         RestoreAllAirDashes();
+        playerAudio?.PlayLanding();
     }
 }

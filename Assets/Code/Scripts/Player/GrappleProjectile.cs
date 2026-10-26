@@ -12,6 +12,20 @@ public class GrappleProjectile : MonoBehaviour
 
     private readonly RaycastHit[] hitBuffer = new RaycastHit[32];
 
+    [Header("Impact Audio")]
+    [SerializeField] private AudioSource impactAudioSource;
+    [SerializeField] private AudioClip[] impactClips;
+
+    private float impactSoundEndTime;
+
+    private void Awake()
+    {
+        if (impactAudioSource == null)
+            impactAudioSource = GetComponent<AudioSource>();
+
+        if (impactAudioSource != null)
+            impactAudioSource.playOnAwake = false;
+    }
     public void Launch(PlayerGrapple grappleOwner, Vector3 launchDirection, float launchSpeed, float distanceLimit, LayerMask layers)
     {
         owner = grappleOwner;
@@ -76,6 +90,10 @@ public class GrappleProjectile : MonoBehaviour
 
     private void HandleHit(RaycastHit hit)
     {
+        isFlying = false;
+        transform.position = hit.point;
+        PlayImpactSound();
+
         GrappleTarget target = hit.collider.GetComponentInParent<GrappleTarget>();
 
         if (target == null)
@@ -84,19 +102,70 @@ public class GrappleProjectile : MonoBehaviour
             return;
         }
 
-        isFlying = false;
-        transform.position = hit.point;
         transform.SetParent(target.transform, true);
 
-        if (owner != null) owner.OnHookHit(this, target, hit.point);
+        if (owner != null)
+            owner.OnHookHit(this, target, hit.point);
     }
 
     private void Fail()
     {
         isFlying = false;
 
-        if (owner != null) owner.OnHookFailed(this);
+        if (owner != null)
+            owner.OnHookFailed(this);
 
-        Destroy(gameObject);
+        Release();
+    }
+
+    private void PlayImpactSound()
+    {
+        if (impactAudioSource == null || impactClips == null || impactClips.Length == 0) return;
+
+        int validCount = 0;
+
+        foreach (AudioClip clip in impactClips)
+        {
+            if (clip != null) validCount++;
+        }
+
+        if (validCount == 0) return;
+
+        int selectedIndex = Random.Range(0, validCount);
+
+        foreach (AudioClip clip in impactClips)
+        {
+            if (clip == null) continue;
+
+            if (selectedIndex-- == 0)
+            {
+                impactAudioSource.PlayOneShot(clip);
+                impactSoundEndTime = Time.time + clip.length / Mathf.Max(0.01f, Mathf.Abs(impactAudioSource.pitch));
+                return;
+            }
+        }
+    }
+
+    public void Release()
+    {
+        isFlying = false;
+        transform.SetParent(null, true);
+
+        float remainingTime = impactSoundEndTime - Time.time;
+
+        if (remainingTime > 0f && impactAudioSource != null)
+        {
+            foreach (Renderer item in GetComponentsInChildren<Renderer>())
+                item.enabled = false;
+
+            foreach (Collider item in GetComponentsInChildren<Collider>())
+                item.enabled = false;
+
+            Destroy(gameObject, remainingTime);
+        }
+        else
+        {
+            Destroy(gameObject);
+        }
     }
 }
