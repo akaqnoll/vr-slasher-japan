@@ -2,26 +2,28 @@ using UnityEngine;
 
 [RequireComponent(typeof(Enemy))]
 [RequireComponent(typeof(SoundEmitter))]
+[RequireComponent(typeof(EnemyAudio))]
 public class EnemyAttack : MonoBehaviour
 {
     [SerializeField, Min(0f)] private float attackCooldown = 1f;
     [SerializeField] private AttackHitbox attackHitbox;
+    [SerializeField] private Animator animator;
+
     protected Enemy enemy;
     private SoundEmitter soundEmitter;
+    private EnemyAudio enemyAudio;
     private float cooldownTimer;
     private bool hasPerformedAttack;
-    
 
     public bool IsAttacking { get; private set; }
     public bool IsOnCooldown => cooldownTimer > 0f;
     public bool CanStartAttack => !IsAttacking && !IsOnCooldown;
-    [SerializeField] private Animator animator;
 
     protected virtual void Awake()
     {
         enemy = GetComponent<Enemy>();
         soundEmitter = GetComponent<SoundEmitter>();
-        
+        enemyAudio = GetComponent<EnemyAudio>();
     }
 
     protected virtual void Update()
@@ -38,7 +40,7 @@ public class EnemyAttack : MonoBehaviour
 
         IsAttacking = true;
         hasPerformedAttack = false;
-  
+
         Debug.Log("trying to attack");
         animator.ResetTrigger("Attack");
         animator.SetTrigger("Attack");
@@ -53,6 +55,7 @@ public class EnemyAttack : MonoBehaviour
         hasPerformedAttack = true;
 
         soundEmitter.EmitAttack();
+        enemyAudio.PlayAttack();
         OnAttackImpact();
     }
 

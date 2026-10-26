@@ -61,6 +61,7 @@ public class Enemy : MonoBehaviour, ITarget, IDamageDealer
     [SerializeField, Min(0.1f)] private float soundInfluenceDuration = 5f;
     [SerializeField, Range(0f, 1f)] private float unidentifiedSoundDanger = 0.3f;
     [SerializeField, Min(0f)] private float stunDuration = 1f;
+    private EnemyAudio enemyAudio;
 
     public float StunDuration => stunDuration;
     public float UnidentifiedSoundDanger => unidentifiedSoundDanger;
@@ -80,6 +81,7 @@ public class Enemy : MonoBehaviour, ITarget, IDamageDealer
     {
         currentHealth = maxHealth;
         CurrentHunger = initialHunger;
+        enemyAudio = GetComponent<EnemyAudio>();
     }
 
     public virtual void TakeDamage(float damage)
@@ -123,7 +125,7 @@ public class Enemy : MonoBehaviour, ITarget, IDamageDealer
 
     protected virtual void Die()
     {
-        //death actions
+        enemyAudio?.PlayDeath();
         Destroy(gameObject);
     }
 }

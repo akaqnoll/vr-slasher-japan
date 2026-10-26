@@ -4,6 +4,7 @@ using UnityEngine;
 [RequireComponent(typeof(Enemy), typeof(EnemyPerception), typeof(EnemyKnowledge))]
 [RequireComponent(typeof(EnemyAttack))]
 [RequireComponent(typeof(EnemySoundKnowledge))]
+[RequireComponent(typeof(EnemyAudio))]
 public class EnemyController : MonoBehaviour
 {
     protected Enemy enemy;
@@ -11,6 +12,7 @@ public class EnemyController : MonoBehaviour
     //state machine here:
     public IEnemyState CurrentState => stateMachine.CurrentState;
     private EnemyStateMachine stateMachine;
+    private EnemyAudio enemyAudio;
     //states
     private ObserveState observeState;
     private ChaseState chaseState;
@@ -56,8 +58,7 @@ public class EnemyController : MonoBehaviour
         knowledge = GetComponent<EnemyKnowledge>();
         soundKnowledge = GetComponent<EnemySoundKnowledge>();
         attack = GetComponent<EnemyAttack>();
-
-        perception.SoundHeard += HandleSoundHeard;
+        enemyAudio = GetComponent<EnemyAudio>();
 
         stateMachine = new EnemyStateMachine();
 
@@ -135,10 +136,11 @@ public class EnemyController : MonoBehaviour
 
     public void ChangeState(IEnemyState newState)
     {
-        if (newState == null) return;
+        if (newState == null || newState == stateMachine.CurrentState) return;
         if (stateMachine.CurrentState is StunnedState && !stunnedState.IsFinished) return;
 
         stateMachine.ChangeState(newState);
+        UpdateStateAudio(newState);
     }
 
 
@@ -259,6 +261,28 @@ public class EnemyController : MonoBehaviour
         if (attacker == transform || victim == transform) return;
 
         TryRecordObservedSuccessfulHit(attacker, victim, victimDied);
+    }
+
+    private void UpdateStateAudio(IEnemyState newState)
+    {
+        switch (newState)
+        {
+            case ChaseState chaseState:
+                enemyAudio.PlayChaseLoop();
+                break;
+
+            case FleeState fleeState:
+                enemyAudio.PlayFleeLoop();
+                break;
+
+            case RoamState roamState:
+                enemyAudio.PlayRoamLoop();
+                break;
+
+            default:
+                enemyAudio.StopStateLoop();
+                break;
+        }
     }
 
 
