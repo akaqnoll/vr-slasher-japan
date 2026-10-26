@@ -1752,6 +1752,7 @@ GameObject:
   - component: {fileID: 986506393}
   - component: {fileID: 986506394}
   - component: {fileID: 986506395}
+  - component: {fileID: 986506396}
   m_Layer: 3
   m_Name: YokaiEnemy
   m_TagString: Untagged
@@ -1983,6 +1984,26 @@ Rigidbody:
   m_Interpolate: 0
   m_Constraints: 0
   m_CollisionDetection: 0
+--- !u!114 &986506396
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 986506380}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 87d1518b0fc89374eb84b126803e9de3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EnemyAudio
+  oneShotSource: {fileID: 0}
+  loopSource: {fileID: 0}
+  attackClips: []
+  damageClips: []
+  deathClips: []
+  chaseLoopClip: {fileID: 0}
+  fleeLoopClip: {fileID: 0}
+  roamLoopClip: {fileID: 0}
 --- !u!1 &986537429
 GameObject:
   m_ObjectHideFlags: 0
@@ -3167,6 +3188,7 @@ GameObject:
   - component: {fileID: 1630192646}
   - component: {fileID: 1630192649}
   - component: {fileID: 1630192648}
+  - component: {fileID: 1630192650}
   m_Layer: 0
   m_Name: Player
   m_TagString: Untagged
@@ -3356,7 +3378,19 @@ MonoBehaviour:
     m_ActionId: edb134f4-50a1-4dba-b038-fcc6c7ab4d1c
     m_ActionName: 'Player/Jump[/Keyboard/space]'
   - m_PersistentCalls:
-      m_Calls: []
+      m_Calls:
+      - m_Target: {fileID: 1630192650}
+        m_TargetAssemblyTypeName: PlayerAttack, Assembly-CSharp
+        m_MethodName: OnAttack
+        m_Mode: 0
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
     m_ActionId: e33b2d70-da13-4c61-b5b0-272800800c58
     m_ActionName: 'Player/Attack[/Mouse/leftButton]'
   - m_PersistentCalls:
@@ -3505,12 +3539,14 @@ MonoBehaviour:
   grappleOrigin: {fileID: 1900608429}
   characterController: {fileID: 1630192639}
   grappleLine: {fileID: 1630192646}
+  hookPrefab: {fileID: 1980154824161353284, guid: 3d87f2f5fa58bb14fa5ea74c44d3770c, type: 3}
   maxDistance: 30
+  hookSpeed: 40
   pullSpeed: 20
-  stopDistance: 1.5
+  stopDistance: 15
   raycastLayers:
     serializedVersion: 2
-    m_Bits: 4294967295
+    m_Bits: 65
 --- !u!114 &1630192648
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3542,6 +3578,19 @@ MonoBehaviour:
   maxHealth: 100
   attackDamage: 10
   size: 1
+--- !u!114 &1630192650
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1630192638}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0091ce518f0f3f242ba138d733e0baf0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerAttack
+  animator: {fileID: 919132148165440276}
 --- !u!1 &1637841643
 GameObject:
   m_ObjectHideFlags: 0
@@ -5082,6 +5131,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 543450652441487785}
+  - component: {fileID: 919132148165440276}
   m_Layer: 0
   m_Name: PlayerMechaModel
   m_TagString: Untagged
@@ -5089,6 +5139,28 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
+--- !u!95 &919132148165440276
+Animator:
+  serializedVersion: 7
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 919132148165440275}
+  m_Enabled: 1
+  m_Avatar: {fileID: 0}
+  m_Controller: {fileID: 9100000, guid: 6908b51f9643f4e43994f59b282b0a29, type: 2}
+  m_CullingMode: 0
+  m_UpdateMode: 0
+  m_ApplyRootMotion: 0
+  m_LinearVelocityBlending: 0
+  m_StabilizeFeet: 0
+  m_AnimatePhysics: 0
+  m_WarningMessage: 
+  m_HasTransformHierarchy: 1
+  m_AllowConstantClipSamplingOptimization: 1
+  m_KeepAnimatorStateOnDisable: 0
+  m_WriteDefaultValuesOnDisable: 0
 --- !u!1 &919132148794282364
 GameObject:
   m_ObjectHideFlags: 0

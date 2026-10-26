@@ -7,19 +7,25 @@ public class PlayerGrapple : MonoBehaviour
     [SerializeField] private Transform grappleOrigin;
     [SerializeField] private CharacterController characterController;
     [SerializeField] private LineRenderer grappleLine;
+    [SerializeField] private GrappleProjectile hookPrefab;
 
     [Header("Grapple")]
     [SerializeField, Min(0f)] private float maxDistance = 30f;
+    [SerializeField, Min(0f)] private float hookSpeed = 40f;
     [SerializeField, Min(0f)] private float pullSpeed = 20f;
     [SerializeField, Min(0f)] private float stopDistance = 1.5f;
     [SerializeField] private LayerMask raycastLayers = ~0;
+    [SerializeField] private bool hasGrapple;
 
     private Vector3 grapplePointLocal;
     private GrappleTarget currentTarget;
+    private GrappleProjectile activeHook;
+    private bool isHookFlying;
     private bool isGrappling;
-    private bool hasGrapple = false;
-    public bool IsGrappling => isGrappling;
+    
     private SoundEmitter soundEmitter;
+
+    public bool IsGrappling => isGrappling;
 
     private void Awake()
     {
@@ -38,9 +44,21 @@ public class PlayerGrapple : MonoBehaviour
 
     private void Update()
     {
-        if (!isGrappling) return;
+        if (!isHookFlying && !isGrappling) return;
 
-        if (currentTarget == null)
+        if (activeHook == null || grappleOrigin == null)
+        {
+            StopGrapple();
+            return;
+        }
+
+        if (isHookFlying)
+        {
+            UpdateGrappleLine(activeHook.transform.position);
+            return;
+        }
+
+        if (currentTarget == null || characterController == null)
         {
             StopGrapple();
             return;
@@ -57,54 +75,84 @@ public class PlayerGrapple : MonoBehaviour
         }
 
         characterController.Move(direction.normalized * pullSpeed * Time.deltaTime);
-
-        if (grappleLine != null)
-        {
-            grappleLine.SetPosition(0, grappleOrigin.position);
-            grappleLine.SetPosition(1, grapplePoint);
-        }
+        UpdateGrappleLine(grapplePoint);
     }
 
     public void OnGrapple(InputAction.CallbackContext context)
     {
-        if (!context.performed) return;
-        if (!hasGrapple) return;
+        if (!context.performed || !hasGrapple) return;
 
-        if (isGrappling)
+        if (isHookFlying || isGrappling)
         {
             StopGrapple();
             return;
         }
 
-        if (grappleOrigin == null) return;
+        if (grappleOrigin == null || hookPrefab == null) return;
 
-        Ray ray = new Ray(grappleOrigin.position, grappleOrigin.forward);
+        activeHook = Instantiate(hookPrefab, grappleOrigin.position, Quaternion.LookRotation(grappleOrigin.forward));
+        activeHook.Launch(this, grappleOrigin.forward, hookSpeed, maxDistance, raycastLayers);
 
-        if (!Physics.Raycast(ray, out RaycastHit hit, maxDistance, raycastLayers, QueryTriggerInteraction.Ignore)) return;
-
-        GrappleTarget target = hit.collider.GetComponentInParent<GrappleTarget>();
-
-        if (target == null) return;
-
-        currentTarget = target;
-        grapplePointLocal = target.transform.InverseTransformPoint(hit.point);
-        isGrappling = true;
-        soundEmitter.EmitSpecial();
+        isHookFlying = true;
 
         if (grappleLine != null)
         {
             grappleLine.enabled = true;
-            grappleLine.SetPosition(0, grappleOrigin.position);
-            grappleLine.SetPosition(1, hit.point);
+            UpdateGrappleLine(activeHook.transform.position);
         }
+    }
+
+    public void OnHookHit(GrappleProjectile hook, GrappleTarget target, Vector3 hitPoint)
+    {
+        if (hook != activeHook || target == null)
+        {
+            if (hook != null) Destroy(hook.gameObject);
+            return;
+        }
+
+        isHookFlying = false;
+        isGrappling = true;
+        currentTarget = target;
+        grapplePointLocal = target.transform.InverseTransformPoint(hitPoint);
+
+        soundEmitter?.EmitSpecial();
+        UpdateGrappleLine(hitPoint);
+    }
+
+    public void OnHookFailed(GrappleProjectile hook)
+    {
+        if (hook != activeHook) return;
+
+        activeHook = null;
+        currentTarget = null;
+        isHookFlying = false;
+        isGrappling = false;
+
+        if (grappleLine != null)
+            grappleLine.enabled = false;
+    }
+
+    private void UpdateGrappleLine(Vector3 endPoint)
+    {
+        if (grappleLine == null) return;
+
+        grappleLine.SetPosition(0, grappleOrigin.position);
+        grappleLine.SetPosition(1, endPoint);
     }
 
     private void StopGrapple()
     {
+        isHookFlying = false;
         isGrappling = false;
         currentTarget = null;
 
-        if (grappleLine != null) grappleLine.enabled = false;
+        if (activeHook != null)
+            Destroy(activeHook.gameObject);
+
+        activeHook = null;
+
+        if (grappleLine != null)
+            grappleLine.enabled = false;
     }
 
     public void UnlockGrapple()
