@@ -1,20 +1,22 @@
+using System;
 using UnityEngine;
 
-public class Enemy : MonoBehaviour, IEnemy
+public class Enemy : MonoBehaviour, ITarget, IDamageDealer
 {
     //base stats
     [Header("Base stats")]    
-    [SerializeField] private float maxHealth = 100f;
+    [SerializeField] private float maxHealth = 100f; //
     [SerializeField] private float moveSpeed = 3f;
-    [SerializeField] private float attackDamage = 10f;
+    [SerializeField] private float attackDamage = 10f; //
     [SerializeField] private float attackRange = 2f;
-    [SerializeField] private float size = 1f;
+    [SerializeField] private float size = 1f; //
 
-    [SerializeField] private float currentHealth;
-    public float CurrentHealth => currentHealth;
+    [SerializeField] private float currentHealth; //
+    public float CurrentHealth => currentHealth; //
+    public float AttackDamage => attackDamage;
     public float MoveSpeed => moveSpeed;
-    public float MaxHealth => maxHealth;
-    public bool IsAlive => currentHealth > 0f;
+    public float MaxHealth => maxHealth; //
+    public bool IsAlive => currentHealth > 0f; //
     public float AttackRange => attackRange;
     public float Size => size; 
 
@@ -24,6 +26,8 @@ public class Enemy : MonoBehaviour, IEnemy
     [SerializeField, Min(0f)] private float hungerGrowthRate = 0.1f;
     public float CurrentHunger; //get/private set/ TODO: add update method// i believe it is useless in context
     public float HungerGrowthRate => hungerGrowthRate;
+    [SerializeField, Range(0f, 1f)] private float hungerReductionOnHit = 0.2f;
+    public float HungerReductionOnHit => hungerReductionOnHit;
 
     //UtilAI weights
     [Header("UtilAI weights")]
@@ -65,6 +69,8 @@ public class Enemy : MonoBehaviour, IEnemy
     public float FleeStartDistance => fleeStartDistance;
     public float FleeMinDuration => fleeMinDuration;
     public float FleeMaintainDistance => fleeMaintainDistance;
+    public Transform TargetTransform => transform;
+    public event Action<GameObject> HitReceived;
 
     //pathfinding
     [SerializeField] private MovementSurface allowedSurfaces = MovementSurface.Floor;
@@ -88,6 +94,13 @@ public class Enemy : MonoBehaviour, IEnemy
             Die();
         }
     }
+    public void TakeDamage(float damage, GameObject source)
+    {
+        float previousHealth = CurrentHealth;
+        TakeDamage(damage);
+
+        if (CurrentHealth < previousHealth) HitReceived?.Invoke(source);
+    }
 
     public void UpdateHunger(float deltaTime)
     {
@@ -102,6 +115,10 @@ public class Enemy : MonoBehaviour, IEnemy
     public void SetRoamWeight(float amount)
     {
         roamWeight = amount;
+    }
+    public void ReduceHunger(float amount)
+    {
+        CurrentHunger = Mathf.Clamp01(CurrentHunger - amount);
     }
 
     protected virtual void Die()

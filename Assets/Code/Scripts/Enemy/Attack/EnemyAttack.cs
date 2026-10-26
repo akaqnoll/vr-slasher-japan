@@ -4,17 +4,15 @@ using UnityEngine;
 public class EnemyAttack : MonoBehaviour
 {
     [SerializeField, Min(0f)] private float attackCooldown = 1f;
-
+    [SerializeField] private AttackHitbox attackHitbox;
     protected Enemy enemy;
-
     private float cooldownTimer;
     private bool hasPerformedAttack;
 
     public bool IsAttacking { get; private set; }
-
     public bool IsOnCooldown => cooldownTimer > 0f;
-
     public bool CanStartAttack => !IsAttacking && !IsOnCooldown;
+    [SerializeField] private Animator animator;
 
     protected virtual void Awake()
     {
@@ -35,6 +33,10 @@ public class EnemyAttack : MonoBehaviour
 
         IsAttacking = true;
         hasPerformedAttack = false;
+  
+        Debug.Log("trying to attack");
+        animator.ResetTrigger("Attack");
+        animator.SetTrigger("Attack");
 
         return true;
     }
@@ -50,11 +52,13 @@ public class EnemyAttack : MonoBehaviour
 
     protected virtual void OnAttackImpact()
     {
-        //hitbox
+        attackHitbox?.EnableHitbox();
     }
 
     public virtual void CompleteAttack()
     {
+        attackHitbox?.DisableHitbox();
+
         if (!IsAttacking) return;
 
         IsAttacking = false;
@@ -63,6 +67,8 @@ public class EnemyAttack : MonoBehaviour
 
     public virtual void CancelAttack()
     {
+        attackHitbox?.DisableHitbox();
+
         if (!IsAttacking) return;
 
         IsAttacking = false;

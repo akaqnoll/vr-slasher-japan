@@ -11,9 +11,9 @@ public static class EnemyDangerCalculator
     {
         if (observer == null || memory == null || memory.Target == null) return 0f;
 
-        Enemy target = memory.Target.GetComponent<Enemy>();
+        ITarget target = memory.Target.GetComponent<ITarget>();
 
-        if (target == null) return 0f;
+    if (target == null) return 0f;
 
         float sizeFactor = Mathf.Clamp01(target.Size / MaxSize);
 

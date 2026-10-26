@@ -9,7 +9,7 @@ public class EnemyPerception : MonoBehaviour
     [SerializeField] private LayerMask targetLayer;
 
     [Header("Hearing")]
-    [SerializeField] private float hearingRadius = 50f;
+    [SerializeField] private float hearingRadius = 50f; //unused?
 
     private readonly List<Transform> visibleTargets = new List<Transform>();
 
@@ -18,10 +18,6 @@ public class EnemyPerception : MonoBehaviour
     public bool CanSeeTarget(Transform target)
     {
         if (target == null) return false;
-
-        Enemy targetEnemy = target.GetComponentInParent<Enemy>();
-
-        if (targetEnemy != null) target = targetEnemy.transform;
 
         Vector3 direction = target.position - transform.position;
         float distance = direction.magnitude;
@@ -32,8 +28,7 @@ public class EnemyPerception : MonoBehaviour
 
         if (angle > viewAngle * 0.5f) return false;
 
-        if (Physics.Raycast(transform.position, direction.normalized, out RaycastHit hit, distance))
-            return hit.transform == target || hit.transform.IsChildOf(target);
+        if (Physics.Raycast(transform.position, direction.normalized, out RaycastHit hit, distance)) return hit.transform == target || hit.transform.IsChildOf(target);
 
         return false;
     }
@@ -46,14 +41,14 @@ public class EnemyPerception : MonoBehaviour
 
         foreach (Collider targetCollider in targets)
         {
-            Enemy targetEnemy = targetCollider.GetComponentInParent<Enemy>();
+            ITarget targetObject = targetCollider.GetComponentInParent<ITarget>();
+            if (targetObject == null) continue;
 
-            if (targetEnemy == null) continue;
-            if (targetEnemy.gameObject == gameObject) continue;
+            Transform target = targetObject.TargetTransform;
 
-            Transform target = targetEnemy.transform;
+            if (target.gameObject == gameObject) continue;
 
-            // Multiple colliders must not create duplicate targets.
+            // Multiple colliders must not create duplicate targets
             if (visibleTargets.Contains(target)) continue;
             if (CanSeeTarget(target)) visibleTargets.Add(target);
         }
