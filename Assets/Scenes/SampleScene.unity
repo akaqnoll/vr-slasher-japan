@@ -4052,7 +4052,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PlayerController
   moveSpeed: 5
   sprintSpeed: 15
-  bipedIKController: {fileID: 0}
   jumpHeight: 2.2
   maxAirDashes: 1
   airDashSpeed: 23
@@ -4408,22 +4407,25 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e5f56860ec0b51c448270089563c4eff, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BipedIKController
-  bodyRoot: {fileID: 3927768763727134944}
-  characterController: {fileID: 1630192639}
-  footRig: {fileID: 224388397}
-  leftFoot:
-    animatedFoot: {fileID: 5279992055595016778}
+  leftLeg:
     target: {fileID: 178603119}
-  rightFoot:
-    animatedFoot: {fileID: 5119090857458753965}
-    target: {fileID: 1469499616}
-  groundLayers:
+    hint: {fileID: 2031587824}
+  rightLeg:
+    target: {fileID: 2101804284}
+    hint: {fileID: 1469499616}
+  stepTriggerDistance: 1.2
+  stepLength: 3
+  stepHeight: 1
+  stepDuration: 0.5
+  sprintStepTriggerDistance: 1.7
+  sprintStepLength: 6
+  sprintStepDuration: 0.3
+  groundMask:
     serializedVersion: 2
     m_Bits: 4294967295
-  raycastStartHeight: 1.5
-  raycastDownDistance: 4
-  footHeight: 0.1
-  weightChangeSpeed: 10
+  rayStartHeight: 2
+  rayDistance: 6
+  groundOffset: 0.025
 --- !u!1 &1684772885
 GameObject:
   m_ObjectHideFlags: 0
