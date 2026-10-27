@@ -8,7 +8,6 @@ public class PlayerController : MonoBehaviour
     [Header("Movement")]
     [SerializeField, Min(0f)] private float moveSpeed = 7f;
     [SerializeField, Min(0f)] private float sprintSpeed = 11f;
-    [SerializeField] private BipedIKController bipedIKController;
 
     [Header("Jump")]
     [SerializeField, Min(0f)] private float jumpHeight = 2f;
@@ -41,6 +40,7 @@ public class PlayerController : MonoBehaviour
     private bool wasGrounded;
 
     public int RemainingAirDashes => remainingAirDashes;
+    public bool IsSprinting => characterController != null && characterController.isGrounded && dashHeld;
 
     private void Awake()
     {
@@ -49,7 +49,6 @@ public class PlayerController : MonoBehaviour
         remainingAirDashes = maxAirDashes;
         soundEmitter = GetComponent<SoundEmitter>();
         playerAudio = GetComponent<PlayerAudio>();
-        bipedIKController = GetComponent<BipedIKController>();
         //if (playerGrapple == null) playerGrapple = GetComponent<PlayerGrapple>();
     }
 
@@ -126,9 +125,6 @@ public class PlayerController : MonoBehaviour
         {
             horizontalVelocity = airDashDirection * airDashSpeed;
             airDashTimer = Mathf.Max(0f, airDashTimer - Time.deltaTime);
-
-            if (airDashTimer <= 0f)
-                bipedIKController?.SetDashing(false);
         }
         else
         {
@@ -174,7 +170,7 @@ public class PlayerController : MonoBehaviour
         if (direction.sqrMagnitude < 0.001f) return;
 
         airDashDirection = direction.normalized;
-        bipedIKController?.SetDashing(true);
+        airDashTimer = airDashDuration;
         remainingAirDashes--;
         playerAudio?.PlayDash();
     }
@@ -191,7 +187,6 @@ public class PlayerController : MonoBehaviour
 
     private void OnLanded()
     {
-        bipedIKController?.SetDashing(false);
         RestoreAllAirDashes();
         playerAudio?.PlayLanding();
     }

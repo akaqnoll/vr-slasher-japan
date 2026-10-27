@@ -1,131 +1,251 @@
+using System;
 using UnityEngine;
-using UnityEngine.Animations.Rigging;
 
-public class BipedIKController: MonoBehaviour
+[DefaultExecutionOrder(100)]
+[RequireComponent(typeof(CharacterController))]
+public class BipedIKController : MonoBehaviour
 {
-    [System.Serializable]
-    private class FootData
+    [Serializable]
+    private class Leg
     {
-        public Transform animatedFoot;
         public Transform target;
+        public Transform hint;
+
+        [NonSerialized] public Vector3 homeLocalPosition;
+        [NonSerialized] public Quaternion homeLocalRotation;
+        [NonSerialized] public Vector3 plantedPosition;
+        [NonSerialized] public Quaternion plantedRotation;
+        [NonSerialized] public bool isStepping;
+        [NonSerialized] public Vector3 stepStart;
+        [NonSerialized] public Vector3 stepEnd;
+        [NonSerialized] public Quaternion stepStartRotation;
+        [NonSerialized] public Quaternion stepEndRotation;
+        [NonSerialized] public float stepTimer;
+        [NonSerialized] public float currentStepDuration;
     }
 
-    [Header("References")]
-    [SerializeField] private Transform bodyRoot;
-    [SerializeField] private CharacterController characterController;
-    [SerializeField] private Rig footRig;
+    [Header("Legs")]
+    [SerializeField] private Leg leftLeg = new Leg();
+    [SerializeField] private Leg rightLeg = new Leg();
 
-    [Header("Feet")]
-    [SerializeField] private FootData leftFoot = new FootData();
-    [SerializeField] private FootData rightFoot = new FootData();
+    [Header("Step")]
+    [SerializeField, Min(0.01f)] private float stepTriggerDistance = 1.2f;
+    [SerializeField, Min(0.01f)] private float stepLength = 3f;
+    [SerializeField, Min(0f)] private float stepHeight = 1f;
+    [SerializeField, Min(0.05f)] private float stepDuration = 0.5f;
+
+    [Header("Sprint Step")]
+    [SerializeField, Min(0.01f)] private float sprintStepTriggerDistance = 1.8f;
+    [SerializeField, Min(0.01f)] private float sprintStepLength = 4.5f;
+    [SerializeField, Min(0.05f)] private float sprintStepDuration = 0.625f;
 
     [Header("Ground Detection")]
-    [SerializeField] private LayerMask groundLayers = ~0;
-    [SerializeField, Min(0.1f)] private float raycastStartHeight = 0.5f;
-    [SerializeField, Min(0.1f)] private float raycastDownDistance = 1.2f;
-    [SerializeField, Min(0f)] private float footHeight = 0.1f;
+    [SerializeField] private LayerMask groundMask = ~0;
+    [SerializeField, Min(0.05f)] private float rayStartHeight = 2f;
+    [SerializeField, Min(0.1f)] private float rayDistance = 6f;
+    [SerializeField, Min(0f)] private float groundOffset = 0.025f;
 
-    [Header("IK Weight")]
-    [SerializeField, Min(0.1f)] private float weightChangeSpeed = 10f;
+    private CharacterController characterController;
+    private PlayerController playerController;
+    private Vector3 lastPosition;
+    private bool wasGrounded;
+    private Leg nextLeg;
 
-    private readonly RaycastHit[] raycastHits = new RaycastHit[16];
-    private bool isDashing;
-
-    public void SetDashing(bool value)
-    {
-        isDashing = value;
-    }
+    private bool IsSprinting => playerController != null && playerController.IsSprinting;
 
     private void Awake()
     {
-        if (bodyRoot == null)
-            bodyRoot = transform;
+        characterController = GetComponent<CharacterController>();
+        playerController = GetComponent<PlayerController>();
+        lastPosition = transform.position;
+        wasGrounded = characterController.isGrounded;
+    }
 
-        if (characterController == null)
-            characterController = GetComponent<CharacterController>();
+    private void Start()
+    {
+        InitializeLeg(leftLeg);
+        InitializeLeg(rightLeg);
 
-        if (characterController == null || footRig == null ||
-            leftFoot.animatedFoot == null || leftFoot.target == null ||
-            rightFoot.animatedFoot == null || rightFoot.target == null)
+        ReplantLeg(leftLeg);
+        ReplantLeg(rightLeg);
+
+        nextLeg = leftLeg.target != null ? leftLeg : rightLeg;
+    }
+
+    private void Update()
+    {
+        Vector3 movement = transform.position - lastPosition;
+        movement.y = 0f;
+        lastPosition = transform.position;
+
+        bool grounded = characterController.isGrounded;
+
+        if (!grounded)
         {
-            Debug.LogError("PlayerFootIK: Assign CharacterController, Rig, both foot bones and both Targets.", this);
-            enabled = false;
+            leftLeg.isStepping = false;
+            rightLeg.isStepping = false;
+
+            SetAirPose(leftLeg);
+            SetAirPose(rightLeg);
+
+            wasGrounded = false;
             return;
         }
 
-        UpdateFootTarget(leftFoot, false);
-        UpdateFootTarget(rightFoot, false);
-
-        footRig.weight = 0f;
-    }
-
-    private void LateUpdate()
-    {
-        bool grounded = characterController.isGrounded && !isDashing;
-
-        float targetWeight = grounded ? 1f : 0f;
-        footRig.weight = Mathf.MoveTowards(footRig.weight, targetWeight, weightChangeSpeed * Time.deltaTime);
-
-        UpdateFootTarget(leftFoot, grounded);
-        UpdateFootTarget(rightFoot, grounded);
-    }
-
-    private void UpdateFootTarget(FootData foot, bool grounded)
-    {
-        Vector3 animatedPosition = foot.animatedFoot.position;
-        Quaternion animatedRotation = foot.animatedFoot.rotation;
-
-        if (grounded && TryGetGroundPoint(animatedPosition, out RaycastHit hit))
+        if (!wasGrounded)
         {
-            Vector3 targetPosition = hit.point + hit.normal * footHeight;
-            Vector3 forward = Vector3.ProjectOnPlane(animatedRotation * Vector3.forward, hit.normal);
+            ReplantLeg(leftLeg);
+            ReplantLeg(rightLeg);
 
-            if (forward.sqrMagnitude > 0.0001f)
-            {
-                Quaternion targetRotation = Quaternion.LookRotation(forward.normalized, hit.normal);
-                foot.target.SetPositionAndRotation(targetPosition, targetRotation);
-            }
-            else
-            {
-                foot.target.SetPositionAndRotation(targetPosition, animatedRotation);
-            }
-
+            nextLeg = leftLeg.target != null ? leftLeg : rightLeg;
+            wasGrounded = true;
             return;
         }
 
-        // В воздухе цель следует за анимированной стопой.
-        foot.target.SetPositionAndRotation(animatedPosition, animatedRotation);
+        Leg supportLeg = nextLeg == leftLeg ? rightLeg : leftLeg;
+        HoldFoot(supportLeg);
+
+        UpdateLeg(nextLeg, movement);
     }
 
-    private bool TryGetGroundPoint(Vector3 footPosition, out RaycastHit groundHit)
+    private void InitializeLeg(Leg leg)
     {
-        Vector3 origin = footPosition + Vector3.up * raycastStartHeight;
-        float maxDistance = raycastStartHeight + raycastDownDistance;
+        if (leg.target == null)
+            return;
 
-        int hitCount = Physics.RaycastNonAlloc(origin, Vector3.down, raycastHits, maxDistance, groundLayers, QueryTriggerInteraction.Ignore);
+        leg.homeLocalPosition = transform.InverseTransformPoint(leg.target.position);
+        leg.homeLocalRotation = Quaternion.Inverse(transform.rotation) * leg.target.rotation;
+    }
 
-        bool foundGround = false;
-        float closestDistance = float.MaxValue;
-        groundHit = default;
+    private void UpdateLeg(Leg leg, Vector3 movement)
+    {
+        if (leg == null || leg.target == null)
+            return;
 
-        for (int i = 0; i < hitCount; i++)
+        if (leg.isStepping)
         {
-            RaycastHit hit = raycastHits[i];
-
-            if (hit.collider == null)
-                continue;
-
-            if (hit.transform == bodyRoot || hit.transform.IsChildOf(bodyRoot))
-                continue;
-
-            if (hit.distance >= closestDistance)
-                continue;
-
-            closestDistance = hit.distance;
-            groundHit = hit;
-            foundGround = true;
+            UpdateStep(leg);
+            return;
         }
 
-        return foundGround;
+        HoldFoot(leg);
+
+        if (movement.sqrMagnitude < 0.0001f)
+            return;
+
+        Vector3 homePosition = transform.TransformPoint(leg.homeLocalPosition);
+        Vector3 difference = homePosition - leg.plantedPosition;
+        difference.y = 0f;
+
+        float triggerDistance = IsSprinting ? sprintStepTriggerDistance : stepTriggerDistance;
+
+        if (difference.magnitude < triggerDistance)
+            return;
+
+        StartStep(leg, movement.normalized);
+    }
+
+    private void StartStep(Leg leg, Vector3 moveDirection)
+    {
+        Vector3 homePosition = transform.TransformPoint(leg.homeLocalPosition);
+        float currentStepLength = IsSprinting ? sprintStepLength : stepLength;
+
+        Vector3 destination = homePosition + moveDirection * currentStepLength;
+
+        if (!TryGetGroundPosition(destination, out Vector3 groundPosition))
+            return;
+
+        leg.stepStart = leg.plantedPosition;
+        leg.stepEnd = groundPosition;
+        leg.stepStartRotation = leg.plantedRotation;
+        leg.stepEndRotation = transform.rotation * leg.homeLocalRotation;
+        leg.stepTimer = 0f;
+        leg.currentStepDuration = IsSprinting ? sprintStepDuration : stepDuration;
+        leg.isStepping = true;
+    }
+
+    private void UpdateStep(Leg leg)
+    {
+        leg.stepTimer += Time.deltaTime;
+
+        float progress = Mathf.Clamp01(leg.stepTimer / leg.currentStepDuration);
+        float smoothProgress = Mathf.SmoothStep(0f, 1f, progress);
+
+        Vector3 position = Vector3.Lerp(leg.stepStart, leg.stepEnd, smoothProgress);
+        position.y += Mathf.Sin(progress * Mathf.PI) * stepHeight;
+
+        leg.target.position = position;
+        leg.target.rotation = Quaternion.Slerp(leg.stepStartRotation, leg.stepEndRotation, smoothProgress);
+
+        if (progress < 1f)
+            return;
+
+        leg.plantedPosition = leg.stepEnd;
+        leg.plantedRotation = leg.stepEndRotation;
+
+        HoldFoot(leg);
+
+        leg.isStepping = false;
+        nextLeg = leg == leftLeg ? rightLeg : leftLeg;
+
+        if (nextLeg.target == null)
+            nextLeg = leg;
+    }
+
+    private void HoldFoot(Leg leg)
+    {
+        if (leg == null || leg.target == null)
+            return;
+
+        leg.target.position = leg.plantedPosition;
+        leg.target.rotation = leg.plantedRotation;
+    }
+
+    private void SetAirPose(Leg leg)
+    {
+        if (leg == null || leg.target == null)
+            return;
+
+        leg.target.position = transform.TransformPoint(leg.homeLocalPosition);
+        leg.target.rotation = transform.rotation * leg.homeLocalRotation;
+    }
+
+    private void ReplantLeg(Leg leg)
+    {
+        if (leg == null || leg.target == null)
+            return;
+
+        leg.isStepping = false;
+
+        Vector3 homePosition = transform.TransformPoint(leg.homeLocalPosition);
+
+        leg.plantedPosition = TryGetGroundPosition(homePosition, out Vector3 groundPosition)
+            ? groundPosition
+            : homePosition;
+
+        leg.plantedRotation = transform.rotation * leg.homeLocalRotation;
+
+        HoldFoot(leg);
+    }
+
+    private bool TryGetGroundPosition(Vector3 position, out Vector3 groundPosition)
+    {
+        RaycastHit[] hits = Physics.RaycastAll(position + Vector3.up * rayStartHeight, Vector3.down, rayDistance, groundMask, QueryTriggerInteraction.Ignore);
+        Array.Sort(hits, (a, b) => a.distance.CompareTo(b.distance));
+
+        foreach (RaycastHit hit in hits)
+        {
+            Transform hitTransform = hit.collider.transform;
+
+            if (hitTransform == transform || hitTransform.IsChildOf(transform))
+                continue;
+
+            groundPoint:
+            groundPosition = hit.point + hit.normal * groundOffset;
+            return true;
+        }
+
+        groundPosition = position;
+        return false;
     }
 }
