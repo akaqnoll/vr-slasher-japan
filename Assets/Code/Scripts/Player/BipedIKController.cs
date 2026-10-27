@@ -110,8 +110,7 @@ public class BipedIKController : MonoBehaviour
 
     private void InitializeLeg(Leg leg)
     {
-        if (leg.target == null)
-            return;
+        if (leg.target == null) return;
 
         leg.homeLocalPosition = transform.InverseTransformPoint(leg.target.position);
         leg.homeLocalRotation = Quaternion.Inverse(transform.rotation) * leg.target.rotation;
@@ -119,8 +118,7 @@ public class BipedIKController : MonoBehaviour
 
     private void UpdateLeg(Leg leg, Vector3 movement)
     {
-        if (leg == null || leg.target == null)
-            return;
+        if (leg == null || leg.target == null) return;
 
         if (leg.isStepping)
         {
@@ -130,8 +128,7 @@ public class BipedIKController : MonoBehaviour
 
         HoldFoot(leg);
 
-        if (movement.sqrMagnitude < 0.0001f)
-            return;
+        if (movement.sqrMagnitude < 0.0001f) return;
 
         Vector3 homePosition = transform.TransformPoint(leg.homeLocalPosition);
         Vector3 difference = homePosition - leg.plantedPosition;
@@ -139,8 +136,7 @@ public class BipedIKController : MonoBehaviour
 
         float triggerDistance = IsSprinting ? sprintStepTriggerDistance : stepTriggerDistance;
 
-        if (difference.magnitude < triggerDistance)
-            return;
+        if (difference.magnitude < triggerDistance) return;
 
         StartStep(leg, movement.normalized);
     }
@@ -152,8 +148,7 @@ public class BipedIKController : MonoBehaviour
 
         Vector3 destination = homePosition + moveDirection * currentStepLength;
 
-        if (!TryGetGroundPosition(destination, out Vector3 groundPosition))
-            return;
+        if (!TryGetGroundPosition(destination, out Vector3 groundPosition)) return;
 
         leg.stepStart = leg.plantedPosition;
         leg.stepEnd = groundPosition;
@@ -177,8 +172,7 @@ public class BipedIKController : MonoBehaviour
         leg.target.position = position;
         leg.target.rotation = Quaternion.Slerp(leg.stepStartRotation, leg.stepEndRotation, smoothProgress);
 
-        if (progress < 1f)
-            return;
+        if (progress < 1f) return;
 
         leg.plantedPosition = leg.stepEnd;
         leg.plantedRotation = leg.stepEndRotation;
@@ -188,14 +182,12 @@ public class BipedIKController : MonoBehaviour
         leg.isStepping = false;
         nextLeg = leg == leftLeg ? rightLeg : leftLeg;
 
-        if (nextLeg.target == null)
-            nextLeg = leg;
+        if (nextLeg.target == null) nextLeg = leg;
     }
 
     private void HoldFoot(Leg leg)
     {
-        if (leg == null || leg.target == null)
-            return;
+        if (leg == null || leg.target == null) return;
 
         leg.target.position = leg.plantedPosition;
         leg.target.rotation = leg.plantedRotation;
@@ -203,8 +195,7 @@ public class BipedIKController : MonoBehaviour
 
     private void SetAirPose(Leg leg)
     {
-        if (leg == null || leg.target == null)
-            return;
+        if (leg == null || leg.target == null) return;
 
         leg.target.position = transform.TransformPoint(leg.homeLocalPosition);
         leg.target.rotation = transform.rotation * leg.homeLocalRotation;
@@ -219,9 +210,7 @@ public class BipedIKController : MonoBehaviour
 
         Vector3 homePosition = transform.TransformPoint(leg.homeLocalPosition);
 
-        leg.plantedPosition = TryGetGroundPosition(homePosition, out Vector3 groundPosition)
-            ? groundPosition
-            : homePosition;
+        leg.plantedPosition = TryGetGroundPosition(homePosition, out Vector3 groundPosition) ? groundPosition : homePosition;
 
         leg.plantedRotation = transform.rotation * leg.homeLocalRotation;
 
@@ -237,10 +226,7 @@ public class BipedIKController : MonoBehaviour
         {
             Transform hitTransform = hit.collider.transform;
 
-            if (hitTransform == transform || hitTransform.IsChildOf(transform))
-                continue;
-
-            groundPoint:
+            if (hitTransform == transform || hitTransform.IsChildOf(transform)) continue;
             groundPosition = hit.point + hit.normal * groundOffset;
             return true;
         }
