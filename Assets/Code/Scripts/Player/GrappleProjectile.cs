@@ -20,11 +20,9 @@ public class GrappleProjectile : MonoBehaviour
 
     private void Awake()
     {
-        if (impactAudioSource == null)
-            impactAudioSource = GetComponent<AudioSource>();
+        if (impactAudioSource == null) impactAudioSource = GetComponent<AudioSource>();
 
-        if (impactAudioSource != null)
-            impactAudioSource.playOnAwake = false;
+        if (impactAudioSource != null) impactAudioSource.playOnAwake = false;
     }
     public void Launch(PlayerGrapple grappleOwner, Vector3 launchDirection, float launchSpeed, float distanceLimit, LayerMask layers)
     {
@@ -74,16 +72,14 @@ public class GrappleProjectile : MonoBehaviour
         transform.position += direction * stepDistance;
         travelledDistance += stepDistance;
 
-        if (travelledDistance >= maxDistance)
-            Fail();
+        if (travelledDistance >= maxDistance) Fail();
     }
 
     private bool IsIgnoredCollider(Collider hitCollider)
     {
         Transform hitTransform = hitCollider.transform;
 
-        if (hitTransform == transform || hitTransform.IsChildOf(transform))
-            return true;
+        if (hitTransform == transform || hitTransform.IsChildOf(transform)) return true;
 
         return owner != null && (hitTransform == owner.transform || hitTransform.IsChildOf(owner.transform));
     }
@@ -95,7 +91,6 @@ public class GrappleProjectile : MonoBehaviour
         PlayImpactSound();
 
         GrappleTarget target = hit.collider.GetComponentInParent<GrappleTarget>();
-
         if (target == null)
         {
             Fail();
@@ -104,16 +99,14 @@ public class GrappleProjectile : MonoBehaviour
 
         transform.SetParent(target.transform, true);
 
-        if (owner != null)
-            owner.OnHookHit(this, target, hit.point);
+        if (owner != null) owner.OnHookHit(this, target, hit.point);
     }
 
     private void Fail()
     {
         isFlying = false;
 
-        if (owner != null)
-            owner.OnHookFailed(this);
+        if (owner != null) owner.OnHookFailed(this);
 
         Release();
     }
@@ -155,17 +148,11 @@ public class GrappleProjectile : MonoBehaviour
 
         if (remainingTime > 0f && impactAudioSource != null)
         {
-            foreach (Renderer item in GetComponentsInChildren<Renderer>())
-                item.enabled = false;
-
-            foreach (Collider item in GetComponentsInChildren<Collider>())
-                item.enabled = false;
+            foreach (Renderer item in GetComponentsInChildren<Renderer>()) item.enabled = false;
+            foreach (Collider item in GetComponentsInChildren<Collider>()) item.enabled = false;
 
             Destroy(gameObject, remainingTime);
         }
-        else
-        {
-            Destroy(gameObject);
-        }
+        else Destroy(gameObject);
     }
 }

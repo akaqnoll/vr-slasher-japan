@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -63,6 +64,7 @@ public class PlayerGrapple : MonoBehaviour
 
         if (currentTarget == null || characterController == null)
         {
+            Debug.Log("000");
             StopGrapple(true);
             return;
         }
@@ -73,10 +75,12 @@ public class PlayerGrapple : MonoBehaviour
 
         if (distance <= stopDistance)
         {
+            Debug.Log("Target too far");
             StopGrapple(true);
             return;
         }
 
+        Debug.Log("Moving character");
         characterController.Move(direction.normalized * pullSpeed * Time.deltaTime);
         UpdateGrappleLine(grapplePoint);
     }
@@ -119,7 +123,7 @@ public class PlayerGrapple : MonoBehaviour
         isGrappling = true;
         currentTarget = target;
         grapplePointLocal = target.transform.InverseTransformPoint(hitPoint);
-
+        
         soundEmitter?.EmitSpecial();
         UpdateGrappleLine(hitPoint);
     }
@@ -135,8 +139,7 @@ public class PlayerGrapple : MonoBehaviour
 
         playerAudio?.StopGrappleLoops();
 
-        if (grappleLine != null)
-            grappleLine.enabled = false;
+        if (grappleLine != null) grappleLine.enabled = false;
     }
 
     private void UpdateGrappleLine(Vector3 endPoint)
