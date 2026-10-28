@@ -29,6 +29,13 @@ public class PlayerController : MonoBehaviour
     private PlayerAudio playerAudio;
     private float stepTimer;
 
+    [Header("Death")]
+    [SerializeField] private GameObject deathPanel;
+    [SerializeField] private PauseMenuController pauseMenuController;
+    [SerializeField] private string mainMenuSceneName = "MainMenu";
+
+    private bool isDead;
+
     private CharacterController characterController;
     private Vector2 moveInput;
     private float verticalVelocity;
@@ -49,6 +56,7 @@ public class PlayerController : MonoBehaviour
         remainingAirDashes = maxAirDashes;
         soundEmitter = GetComponent<SoundEmitter>();
         playerAudio = GetComponent<PlayerAudio>();
+        if (deathPanel != null) deathPanel.SetActive(false);
         //if (playerGrapple == null) playerGrapple = GetComponent<PlayerGrapple>();
     }
 
@@ -189,5 +197,54 @@ public class PlayerController : MonoBehaviour
     {
         RestoreAllAirDashes();
         playerAudio?.PlayLanding();
+    }
+
+    public void Die()
+    {
+        if (isDead)
+            return;
+
+        isDead = true;
+        moveInput = Vector2.zero;
+        dashHeld = false;
+        airDashTimer = 0f;
+
+        if (deathPanel != null)
+        {
+            deathPanel.SetActive(true);
+            deathPanel.transform.SetAsLastSibling();
+        }
+        else
+        {
+            Debug.LogError("PlayerController: Death Panel is not assigned.", this);
+        }
+
+        if (pauseMenuController != null)
+        {
+            pauseMenuController.EnterExternalMenuMode();
+        }
+        else
+        {
+            Time.timeScale = 0f;
+            Cursor.lockState = CursorLockMode.None;
+            Cursor.visible = true;
+            Debug.LogError("PlayerController: Pause Menu Controller is not assigned.", this);
+        }
+    }
+
+    public void RestartFromDeath()
+    {
+        if (SceneTransitionManager.Instance != null)
+            SceneTransitionManager.Instance.RestartCurrentScene();
+        else
+            Debug.LogError("PlayerController: SceneTransitionManager was not found.", this);
+    }
+
+    public void ReturnToMainMenuFromDeath()
+    {
+        if (SceneTransitionManager.Instance != null)
+            SceneTransitionManager.Instance.TransitionToScene(mainMenuSceneName);
+        else
+            Debug.LogError("PlayerController: SceneTransitionManager was not found.", this);
     }
 }
