@@ -125,6 +125,7 @@ public class Enemy : MonoBehaviour, ITarget, IDamageDealer
 
     protected virtual void Die()
     {
+        TargetDeathEvents.ReportDeath();
         enemyAudio?.PlayDeath();
         Destroy(gameObject);
     }
