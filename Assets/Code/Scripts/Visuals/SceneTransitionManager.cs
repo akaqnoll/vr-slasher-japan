@@ -66,8 +66,7 @@ public class SceneTransitionManager : MonoBehaviour
 
     public void TransitionToScene(string sceneName)
     {
-        if (isTransitioning)
-            return;
+        if (isTransitioning) return;
 
         if (string.IsNullOrWhiteSpace(sceneName) || !Application.CanStreamedLevelBeLoaded(sceneName))
         {
@@ -80,6 +79,7 @@ public class SceneTransitionManager : MonoBehaviour
 
     public void RestartCurrentScene()
     {
+        Debug.Log($"Рестарт сцены: {SceneManager.GetActiveScene().name}");
         TransitionToScene(SceneManager.GetActiveScene().name);
     }
 

@@ -17,7 +17,7 @@ public class LevelDeathObjective : MonoBehaviour, ITarget
     [Header("Completion")]
     [SerializeField] private UnityEvent onSequenceCompleted;
 
-    private Transform[] spawnPoints;
+    [SerializeField] private Transform[] spawnPoints;
     private bool waveSpawned;
     private bool sequenceCompleted;
 
@@ -67,8 +67,8 @@ public class LevelDeathObjective : MonoBehaviour, ITarget
 
     public void TakeDamage(float damage, GameObject source)
     {
-        if (!IsAlive || !IsComplete)
-            return;
+        Debug.Log("Take Damage");
+        if (!IsAlive || !IsComplete) return;
 
         if (!waveSpawned)
         {
@@ -112,8 +112,7 @@ public class LevelDeathObjective : MonoBehaviour, ITarget
 
     private void PlayEffect(Vector3 position, Quaternion rotation)
     {
-        if (effectPrefab == null)
-            return;
+        if (effectPrefab == null) return;
 
         ParticleSystem effect = Instantiate(effectPrefab, position, rotation);
         ParticleSystem.MainModule main = effect.main;

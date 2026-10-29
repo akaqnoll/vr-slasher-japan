@@ -40,9 +40,11 @@ public class EnemyUtilityAI
         return Mathf.Min(enemy.RoamWeight, 0.4f);
     }
 
-    public float EvaluateChase(float danger)
+    public float EvaluateChase(float danger, float distance, float attackRange)
     {
-        return Mathf.Clamp01(0.4f + enemy.CurrentHunger * 0.4f - danger * 0.3f);
+        if (distance <= attackRange) return 0f;
+
+        return Mathf.Clamp01(0.4f + enemy.CurrentHunger * 0.4f - danger * 0.3f) * 0.39f;
     }
 
     public float EvaluateAttack(float danger, float distance, float attackRange)
@@ -99,10 +101,9 @@ public class EnemyUtilityAI
     public IEnemyState ChooseBestAction(float danger, float distance, float attackRange/*, float nearestThreatDistance, bool hasVisibleTargets*/)
     {
         // scores
-        // we will need to SEE the scores but later
         float observeScore = EvaluateObserve();
         float roamScore = EvaluateRoam();
-        float chaseScore = EvaluateChase(danger);
+        float chaseScore = EvaluateChase(danger, distance, attackRange);
         float attackScore = EvaluateAttack(danger, distance, attackRange);
         float fleeScore = EvaluateFlee();
 

@@ -63,7 +63,7 @@ public class EnemyAudio : MonoBehaviour
     public void PlayDeath()
     {
         StopStateLoop();
-        PlayRandomClip(deathClips);
+        PlayRandomClip(deathClips, true);
     }
 
     public void PlayChaseLoop()

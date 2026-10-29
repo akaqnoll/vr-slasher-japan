@@ -95,13 +95,22 @@ public class PlayerController : MonoBehaviour
     {
         if (playerGrapple != null && playerGrapple.IsGrappling)
         {
-            if (context.canceled) dashHeld = false;
+            if (context.canceled)
+            {
+                dashHeld = false;
+                airDashTimer = 0f;
+            }
             return;
         }
 
         if (context.started) dashHeld = true;
         if (context.performed) TryStartAirDash();
-        if (context.canceled) dashHeld = false;
+
+        if (context.canceled)
+        {
+            dashHeld = false;
+            airDashTimer = 0f;
+        }
     }
 
     private void UpdateMovement()
@@ -234,10 +243,8 @@ public class PlayerController : MonoBehaviour
 
     public void RestartFromDeath()
     {
-        if (SceneTransitionManager.Instance != null)
-            SceneTransitionManager.Instance.RestartCurrentScene();
-        else
-            Debug.LogError("PlayerController: SceneTransitionManager was not found.", this);
+        if (SceneTransitionManager.Instance != null) SceneTransitionManager.Instance.RestartCurrentScene();
+        else Debug.LogError("PlayerController: SceneTransitionManager was not found.", this);
     }
 
     public void ReturnToMainMenuFromDeath()
