@@ -31,9 +31,13 @@ public class EnemyUtilityAI
 
         lastRoamEvaluationTime = currentTime;
 
-        if (controller.CurrentState is ObserveState) enemy.AddRoamWeight(enemy.RoamWeightGrowthRate * elapsedTime);
+        if (controller.CurrentState is ObserveState && enemy.RoamWeight < 0.4f)
+        {
+            float increase = enemy.RoamWeightGrowthRate * elapsedTime;
+            enemy.AddRoamWeight(Mathf.Min(increase, 0.4f - enemy.RoamWeight));
+        }
 
-        return enemy.RoamWeight;
+        return Mathf.Min(enemy.RoamWeight, 0.4f);
     }
 
     public float EvaluateChase(float danger)
@@ -45,7 +49,9 @@ public class EnemyUtilityAI
     {
         if (distance > attackRange) return 0f;
 
-        return Mathf.Clamp01(0.5f + enemy.CurrentHunger * 0.3f - danger * 0.2f);
+        float rawScore = 0.5f + enemy.CurrentHunger * 0.3f - danger * 0.2f;
+
+        return Mathf.InverseLerp(0.3f, 0.8f, rawScore) * 0.49f;
     }
 
     public float EvaluateFlee()
@@ -115,7 +121,7 @@ public class EnemyUtilityAI
             bestState = controller.ChaseState;
         }
 
-        if (attackScore > bestScore)
+        if (distance <= attackRange && attackScore >= bestScore)
         {
             bestScore = attackScore;
             bestState = controller.AttackState;

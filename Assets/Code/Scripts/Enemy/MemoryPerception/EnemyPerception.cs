@@ -103,6 +103,7 @@ public class EnemyPerception : MonoBehaviour
     {
         if (soundEmitter != null && soundEmitter.SoundSourceId == soundEvent.SoundSourceId) return;
         if (Vector3.Distance(transform.position, soundEvent.Position) > hearingRadius) return;
+        Debug.Log($"{name}: Sound heard! Source ID: {soundEvent.SoundSourceId}, Position: {soundEvent.Position}", this);
 
         SoundHeard?.Invoke(soundEvent);
     }

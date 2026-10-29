@@ -1,4 +1,5 @@
 using System;
+using System.Runtime.Serialization;
 using UnityEngine;
 
 public class Player : MonoBehaviour, ITarget, IDamageDealer
@@ -7,8 +8,8 @@ public class Player : MonoBehaviour, ITarget, IDamageDealer
     [SerializeField, Min(1f)] private float maxHealth = 100f;
     [SerializeField, Min(0f)] private float attackDamage = 10f;
     [SerializeField, Min(0f)] private float size = 1f;
-
-    private float currentHealth;
+    [SerializeField] private float currentHealth;
+    [SerializeField] private PlayerController controller;
 
     public Transform TargetTransform => transform;
     public float Size => size;
@@ -33,11 +34,6 @@ public class Player : MonoBehaviour, ITarget, IDamageDealer
 
         if (currentHealth < previousHealth) HitReceived?.Invoke(source);
 
-        if (currentHealth <= 0f) Die();
-    }
-
-    private void Die()
-    {
-        // TODO: add death
+        if (currentHealth <= 0f) controller.Die();
     }
 }

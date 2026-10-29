@@ -7,8 +7,10 @@ public class EnemyMemory
     public int SuccessfulAttacks;
     public int ObservedKills;
     public int SuccessfulHitsReceived;
-
     public Vector3 LastKnownPosition { get; private set; }
+    public float TotalDamageDealtToObserver { get; private set; }
+    public int SuccessfulHitsOnObserver { get; private set; }
+    public float AverageDamagePerHitOnObserver => SuccessfulHitsOnObserver > 0 ? TotalDamageDealtToObserver / SuccessfulHitsOnObserver : 0f;
 
     public EnemyMemory(Transform target)
     {
@@ -34,5 +36,13 @@ public class EnemyMemory
     public void RecordSuccessfulHitReceived()
     {
         SuccessfulHitsReceived++;
+    }
+
+    public void RecordDamageDealtToObserver(float actualDamage)
+    {
+        if (actualDamage <= 0f) return;
+
+        TotalDamageDealtToObserver += actualDamage;
+        SuccessfulHitsOnObserver++;
     }
 }

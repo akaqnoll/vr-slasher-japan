@@ -207,7 +207,7 @@ public class EnemyController : MonoBehaviour
         enemy.SetRoamWeight(utilityAI.InitialRoamWeight);
         utilityAI.ResetConsecutiveRoamPoints();
 
-        ChangeState(observeState);
+        //ChangeState(observeState);
 
         return true;
     }
@@ -253,12 +253,22 @@ public class EnemyController : MonoBehaviour
         if (perception != null) perception.SoundHeard -= HandleSoundHeard;
     }
 
-    private void HandleSuccessfulHit(Transform attacker, Transform victim, bool victimDied)
+    private void HandleSuccessfulHit(Transform attacker, Transform victim, bool victimDied, float actualDamage)
     {
-        if (attacker == null || victim == null) return;
+        if (attacker == null || victim == null || knowledge == null) return;
 
-        // they are not the ones who see but the ones who take part
-        if (attacker == transform || victim == transform) return;
+        if (attacker == transform)
+        {
+            knowledge.RecordSuccessfulHitReceived(victim);
+            return;
+        }
+
+        if (victim == transform)
+        {
+            knowledge.RecordSuccessfulAttack(attacker);
+            knowledge.RecordDamageDealtToObserver(attacker, actualDamage);
+            return;
+        }
 
         TryRecordObservedSuccessfulHit(attacker, victim, victimDied);
     }
@@ -301,13 +311,13 @@ public class EnemyController : MonoBehaviour
 
         foreach (var memory in Knowledge.Memories)
         {
-            Debug.Log(
-                $"{name} remembers: {memory.Target.name} | " +
-                $"Attacks: {memory.SuccessfulAttacks} | " +
-                $"Kills: {memory.ObservedKills} | " +
-                $"Hits received: {memory.SuccessfulHitsReceived}",
-                this
-            );
+            Debug.Log($"{name} remembers: {memory.Target.name}" +
+            "| Attacks: {memory.SuccessfulAttacks}" +
+            "| Kills: {memory.ObservedKills}" +
+            "| Hits received: {memory.SuccessfulHitsReceived}" + 
+            "| Hits on me: {memory.SuccessfulHitsOnObserver}" +
+            "| Damage dealt to me: {memory.TotalDamageDealtToObserver:F1}" +
+            "| Average damage per hit: {memory.AverageDamagePerHitOnObserver:F1}", this);
         }
 
         Debug.Log($"{name}: Total memories = {Knowledge.Memories.Count}", this);
@@ -332,5 +342,32 @@ public class EnemyController : MonoBehaviour
         }
 
         Debug.Log($"{name}: Total sound memories = {SoundKnowledge.Memories.Count}", this);
+    }
+
+    [ContextMenu("Debug/Print Enemy Dangers")]
+    private void PrintEnemyDangers()
+    {
+        if (enemy == null || knowledge == null)
+        {
+            Debug.LogWarning($"{name}: Enemy or EnemyKnowledge is missing.", this);
+            return;
+        }
+
+        foreach (EnemyMemory memory in knowledge.Memories)
+        {
+            if (memory == null || memory.Target == null) continue;
+
+            float danger = EnemyDangerCalculator.Calculate(enemy, memory);
+
+            Debug.Log(
+                $"{name} -> {memory.Target.name} | " +
+                $"Danger: {danger:F3} | " +
+                $"MaxTargetDanger: {enemy.MaxTargetDanger:F3} | " +
+                $"Attacks: {memory.SuccessfulAttacks} | " +
+                $"Kills: {memory.ObservedKills} | " +
+                $"Average damage per hit on me: {memory.AverageDamagePerHitOnObserver:F1}",
+                this
+            );
+        }
     }
 }

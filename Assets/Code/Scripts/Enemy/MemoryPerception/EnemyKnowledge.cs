@@ -65,4 +65,11 @@ public class EnemyKnowledge : MonoBehaviour
 
         if (victimDied) RecordObservedKill(attacker);
     }
+
+    public void RecordDamageDealtToObserver(Transform attacker, float actualDamage)
+    {
+        if (attacker == null || actualDamage <= 0f) return;
+
+        GetOrCreateMemory(attacker).RecordDamageDealtToObserver(actualDamage);
+    }
 }

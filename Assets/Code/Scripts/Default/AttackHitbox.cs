@@ -5,7 +5,7 @@ using UnityEngine;
 [RequireComponent(typeof(Collider))]
 public class AttackHitbox : MonoBehaviour
 {
-    public static event Action<Transform, Transform, bool> SuccessfulHit;
+    public static event Action<Transform, Transform, bool, float> SuccessfulHit;
 
     private Collider hitbox;
     private ITarget attackOwner;
@@ -48,11 +48,13 @@ public class AttackHitbox : MonoBehaviour
 
         target.TakeDamage(damageDealer.AttackDamage, attackOwner.TargetTransform.gameObject);
 
-        if (target.CurrentHealth < previousHealth)
+        float actualDamage = previousHealth - target.CurrentHealth;
+
+        if (actualDamage > 0f)
         {
             bool victimDied = !target.IsAlive;
 
-            SuccessfulHit?.Invoke(attackOwner.TargetTransform, target.TargetTransform, victimDied);
+            SuccessfulHit?.Invoke(attackOwner.TargetTransform, target.TargetTransform, victimDied, actualDamage);
 
             if (attackOwner is Enemy enemy) enemy.ReduceHunger(enemy.HungerReductionOnHit);
         }

@@ -35,8 +35,10 @@ public class Enemy : MonoBehaviour, ITarget, IDamageDealer
     [SerializeField, Min(0f)] private float attacksWeight = 0.25f;
     [SerializeField, Min(0f)] private float killsWeight = 0.25f;
     [SerializeField, Min(0f)] private float receivedHitsWeight = 0.2f;
-    /*[SerializeField, Min(0f)]*/ private float observeWeight = 0.1f;
-    /*[SerializeField, Min(0f)]*/ private float roamWeight = 0f;
+    [SerializeField, Min(0f)] private float observeWeight = 0.1f;
+    [SerializeField, Min(0f)] private float roamWeight = 0f;
+    [SerializeField, Min(0f)] private float damagePerHitWeight = 0.2f;
+    
     //roam weights
     [SerializeField, Min(0f)] private float roamWeightGrowthRate = 0.05f;
     [SerializeField, Range(0f, 1f)] private float initialRoamEndChance = 0.5f;
@@ -51,6 +53,7 @@ public class Enemy : MonoBehaviour, ITarget, IDamageDealer
     public float AttacksWeight => attacksWeight;
     public float KillsWeight => killsWeight;
     public float ReceivedHitsWeight => receivedHitsWeight;
+    public float DamagePerHitWeight => damagePerHitWeight;
 
     //danger threshold
     [Header("Misc")]

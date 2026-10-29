@@ -13,4 +13,9 @@ public class EnemyAnimationEvents : MonoBehaviour
     {
         enemyAttack?.PerformAttack();
     }
+
+    public void CompleteAttack()
+    {
+        enemyAttack?.CompleteAttack();
+    }
 }
