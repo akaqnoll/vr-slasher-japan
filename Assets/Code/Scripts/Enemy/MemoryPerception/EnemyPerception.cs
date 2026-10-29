@@ -10,25 +10,51 @@ public class EnemyPerception : MonoBehaviour
 
     [Header("Hearing")]
     [SerializeField] private float hearingRadius = 50f; //unused?
+    private SoundEmitter soundEmitter;
 
     private readonly List<Transform> visibleTargets = new List<Transform>();
-
     public IReadOnlyList<Transform> VisibleTargets => visibleTargets;
+
+    private void Awake()
+    {
+        soundEmitter = GetComponentInParent<SoundEmitter>();
+    }
 
     public bool CanSeeTarget(Transform target)
     {
         if (target == null) return false;
 
-        Vector3 direction = target.position - transform.position;
+        Collider targetCollider = target.GetComponentInChildren<Collider>();
+        Vector3 origin = transform.position;
+        Vector3 targetPoint = targetCollider != null ? targetCollider.bounds.center : target.position;
+        Vector3 direction = targetPoint - origin;
         float distance = direction.magnitude;
 
         if (distance > viewDistance || distance <= 0f) return false;
 
-        float angle = Vector3.Angle(transform.forward, direction);
+        Vector3 horizontalDirection = Vector3.ProjectOnPlane(direction, Vector3.up);
+        Vector3 horizontalForward = Vector3.ProjectOnPlane(transform.forward, Vector3.up);
 
-        if (angle > viewAngle * 0.5f) return false;
+        if (horizontalDirection.sqrMagnitude < 0.001f || horizontalForward.sqrMagnitude < 0.001f)
+            return false;
 
-        if (Physics.Raycast(transform.position, direction.normalized, out RaycastHit hit, distance)) return hit.transform == target || hit.transform.IsChildOf(target);
+        float angle = Vector3.Angle(horizontalForward, horizontalDirection);
+
+        if (angle > viewAngle * 0.5f)
+            return false;
+
+        RaycastHit[] hits = Physics.RaycastAll(origin, direction.normalized, distance, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
+        System.Array.Sort(hits, (a, b) => a.distance.CompareTo(b.distance));
+
+        foreach (RaycastHit hit in hits)
+        {
+            Transform hitTransform = hit.transform;
+
+            if (hitTransform == transform || hitTransform.IsChildOf(transform)) continue;
+            if (hitTransform == target || hitTransform.IsChildOf(target)) return true;
+
+            return false;
+        }
 
         return false;
     }
@@ -63,8 +89,21 @@ public class EnemyPerception : MonoBehaviour
         return CanSeeTarget(attacker) && CanSeeTarget(victim);
     }
 
+    private void OnEnable()
+    {
+        SoundSystem.SoundEmitted += HearSound;
+    }
+
+    private void OnDisable()
+    {
+        SoundSystem.SoundEmitted -= HearSound;
+    }
+
     public void HearSound(SoundEvent soundEvent)
-    { 
+    {
+        if (soundEmitter != null && soundEmitter.SoundSourceId == soundEvent.SoundSourceId) return;
+        if (Vector3.Distance(transform.position, soundEvent.Position) > hearingRadius) return;
+
         SoundHeard?.Invoke(soundEvent);
     }
 

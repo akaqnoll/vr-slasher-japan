@@ -4,7 +4,6 @@ public class EnemySoundMemory
 {
     public int SoundSourceId { get; }
     public Vector3 LastKnownPosition { get; private set; }
-    public float Radius { get; private set; }
     public float LastHeardTime { get; private set; }
     public EnemyMemory LinkedMemory { get; private set; }
 
@@ -21,7 +20,6 @@ public class EnemySoundMemory
         if (soundEvent.SoundSourceId != SoundSourceId) return;
 
         LastKnownPosition = soundEvent.Position;
-        Radius = soundEvent.Radius;
         LastHeardTime = soundEvent.Timestamp;
     }
 
