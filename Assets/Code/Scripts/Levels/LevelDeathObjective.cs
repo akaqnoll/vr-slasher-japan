@@ -46,15 +46,13 @@ public class LevelDeathObjective : MonoBehaviour, ITarget
 
     private void HandleTargetDied()
     {
-        if (IsComplete)
-            return;
+        if (IsComplete) return;
 
         DeathCount++;
 
         Debug.Log($"Убито врагов: {DeathCount}/{requiredDeaths}", this);
 
-        if (IsComplete)
-            ObjectiveCompleted?.Invoke();
+        if (IsComplete) ObjectiveCompleted?.Invoke();
     }
 
     public void StartStage(int deathsRequired)
