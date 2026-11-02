@@ -42,19 +42,31 @@ public class LevelCompleteMenu : MonoBehaviour, IDataPersistence
             return;
         }
 
+        if (DataPersistenceManager.instance == null)
+        {
+            Debug.LogError("LevelCompleteMenu: DataPersistenceManager was not found.", this);
+            return;
+        }
+
+        if (string.IsNullOrWhiteSpace(nextLevelSceneName))
+        {
+            Debug.LogError("LevelCompleteMenu: Next Level Scene Name is empty.", this);
+            return;
+        }
+
+        DataPersistenceManager.instance.SaveGame();
+
         SceneTransitionManager.Instance.TransitionToScene(nextLevelSceneName);
     }
 
     public void RestartLevel()
     {
-        if (pauseMenu != null)
-            pauseMenu.RequestRestart();
+        if (pauseMenu != null) pauseMenu.RequestRestart();
     }
 
     public void ReturnToMainMenu()
     {
-        if (pauseMenu != null)
-            pauseMenu.RequestMainMenu();
+        if (pauseMenu != null) pauseMenu.RequestMainMenu();
     }
 
     public void LoadData(GameData data)
