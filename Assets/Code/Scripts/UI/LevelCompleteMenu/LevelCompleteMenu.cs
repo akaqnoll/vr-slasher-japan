@@ -1,13 +1,13 @@
 using UnityEngine;
 
-public class LevelCompleteMenu : MonoBehaviour
+public class LevelCompleteMenu : MonoBehaviour, IDataPersistence
 {
     [Header("UI")]
     [SerializeField] private GameObject resultsPanel;
     [SerializeField] private PauseMenuController pauseMenu;
 
     [Header("Next Level")]
-    [SerializeField] private string nextLevelSceneName = "Level02";
+    [SerializeField] private string nextLevelSceneName;
 
     private void Awake()
     {
@@ -55,5 +55,15 @@ public class LevelCompleteMenu : MonoBehaviour
     {
         if (pauseMenu != null)
             pauseMenu.RequestMainMenu();
+    }
+
+    public void LoadData(GameData data)
+    {
+        return;
+    }
+
+    public void SaveData(ref GameData data)
+    {
+        data.lastCompletedLevel = nextLevelSceneName;
     }
 }
