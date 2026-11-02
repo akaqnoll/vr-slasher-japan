@@ -1717,15 +1717,15 @@ MonoBehaviour:
   grappleOrigin: {fileID: 1033553766265945361}
   characterController: {fileID: 2024820155340779949}
   grappleLine: {fileID: 884115303228594289}
-  hookPrefab: {fileID: 1980154824161353284, guid: 3d87f2f5fa58bb14fa5ea74c44d3770c, type: 3}
-  maxDistance: 30
-  hookSpeed: 40
-  pullSpeed: 20
-  stopDistance: 15
+  hookPrefab: {fileID: 4604487045747026655, guid: 651193745fe85924f8cd12f81413160b, type: 3}
+  maxDistance: 100
+  hookSpeed: 100
+  pullSpeed: 50
+  stopDistance: 5
   raycastLayers:
     serializedVersion: 2
     m_Bits: 65
-  hasGrapple: 1
+  hasGrapple: 0
 --- !u!120 &884115303228594289
 LineRenderer:
   serializedVersion: 3

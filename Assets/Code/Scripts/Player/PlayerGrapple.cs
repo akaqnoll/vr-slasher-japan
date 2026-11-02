@@ -64,7 +64,6 @@ public class PlayerGrapple : MonoBehaviour
 
         if (currentTarget == null || characterController == null)
         {
-            Debug.Log("000");
             StopGrapple(true);
             return;
         }
