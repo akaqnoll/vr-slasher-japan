@@ -23,14 +23,17 @@ public class MainMenuController : MonoBehaviour, IDataPersistence
         Cursor.lockState = CursorLockMode.None;
         Cursor.visible = true;
 
-        newGameButton.gameObject.SetActive(false);
-        continueButtonText.text = ContinueButtonTextNew;
-
+        newGameButton.onClick.AddListener(StartNewGame);
         continueButton.onClick.AddListener(HandleContinueButton);
+
+        UpdateMenu();
     }
 
     private void OnDestroy()
     {
+        if (newGameButton != null)
+            newGameButton.onClick.RemoveListener(StartNewGame);
+
         if (continueButton != null)
             continueButton.onClick.RemoveListener(HandleContinueButton);
     }
@@ -38,6 +41,14 @@ public class MainMenuController : MonoBehaviour, IDataPersistence
     private bool HasSaveData()
     {
         return !string.IsNullOrWhiteSpace(lastCompletedLevel) && lastCompletedLevel != "MainMenu";
+    }
+
+    private void UpdateMenu()
+    {
+        bool hasSaveData = HasSaveData();
+
+        newGameButton.gameObject.SetActive(hasSaveData);
+        continueButtonText.text = hasSaveData ? ContinueButtonTextCont : ContinueButtonTextNew;
     }
 
     private void HandleContinueButton()
@@ -75,8 +86,7 @@ public class MainMenuController : MonoBehaviour, IDataPersistence
     public void LoadData(GameData data)
     {
         lastCompletedLevel = data.lastCompletedLevel;
-
-        continueButtonText.text = HasSaveData() ? ContinueButtonTextCont : ContinueButtonTextNew;
+        UpdateMenu();
     }
 
     public void SaveData(ref GameData data)
