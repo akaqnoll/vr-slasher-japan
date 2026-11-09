@@ -10,6 +10,9 @@ public class Player : MonoBehaviour, ITarget, IDamageDealer
     [SerializeField, Min(0f)] private float size = 1f;
     [SerializeField] private float currentHealth;
     [SerializeField] private PlayerController controller;
+    [Header("Music")]
+    [SerializeField] private AudioClip musicClip;
+    private AudioSource musicSource;
 
     public Transform TargetTransform => transform;
     public float Size => size;
@@ -23,6 +26,14 @@ public class Player : MonoBehaviour, ITarget, IDamageDealer
     private void Awake()
     {
         currentHealth = maxHealth;
+        if (musicClip != null)
+        {
+            musicSource = gameObject.AddComponent<AudioSource>();
+            musicSource.clip = musicClip;
+            musicSource.loop = true;
+            musicSource.spatialBlend = 0f;
+            musicSource.Play();
+        }
     }
 
     public void TakeDamage(float damage, GameObject source)

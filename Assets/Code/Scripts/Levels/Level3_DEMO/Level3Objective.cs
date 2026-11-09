@@ -46,19 +46,19 @@ public class Level3Objective : MonoBehaviour
 
     private void OnTriggerEnter(Collider other)
     {
-        if (!IsComplete || levelFinished)
-            return;
+        if (!IsComplete || levelFinished) return;
 
-        if (playerRoot == null || other.transform.root != playerRoot)
-            return;
+        if (playerRoot == null || other.transform.root != playerRoot) return;
 
         levelFinished = true;
 
         if (victoryCanvas != null)
+        {
             victoryCanvas.SetActive(true);
-        else
-            Debug.LogError("Level3Objective: не назначен Victory Canvas.", this);
+            onLevelCompleted?.Invoke();
+        }
+        else Debug.LogError("Level3Objective: не назначен Victory Canvas.", this);
 
-        onLevelCompleted?.Invoke();
+        
     }
 }
