@@ -20,8 +20,7 @@ public class Level3Objective : MonoBehaviour
 
     private void Awake()
     {
-        if (victoryCanvas != null)
-            victoryCanvas.SetActive(false);
+        if (victoryCanvas != null) victoryCanvas.SetActive(false);
     }
 
     private void OnEnable()
@@ -36,8 +35,7 @@ public class Level3Objective : MonoBehaviour
 
     private void HandleTargetDied()
     {
-        if (IsComplete || levelFinished)
-            return;
+        if (IsComplete || levelFinished) return;
 
         KillCount++;
 

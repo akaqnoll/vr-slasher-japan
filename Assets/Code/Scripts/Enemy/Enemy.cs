@@ -65,6 +65,7 @@ public class Enemy : MonoBehaviour, ITarget, IDamageDealer
     [SerializeField, Range(0f, 1f)] private float unidentifiedSoundDanger = 0.3f;
     [SerializeField, Min(0f)] private float stunDuration = 1f;
     private EnemyAudio enemyAudio;
+    [SerializeField] private ParticleSystem hitEffect;
 
     public float StunDuration => stunDuration;
     public float UnidentifiedSoundDanger => unidentifiedSoundDanger;
@@ -93,12 +94,15 @@ public class Enemy : MonoBehaviour, ITarget, IDamageDealer
 
         currentHealth -= Mathf.Max(0f, damage);
 
+        if (hitEffect != null) hitEffect.Play();
+
         if (currentHealth <= 0f)
         {
-            currentHealth = 0f; //unneccessary
+            currentHealth = 0f;
             Die();
         }
     }
+
     public void TakeDamage(float damage, GameObject source)
     {
         float previousHealth = CurrentHealth;

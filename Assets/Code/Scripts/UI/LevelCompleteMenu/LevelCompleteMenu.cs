@@ -25,10 +25,9 @@ public class LevelCompleteMenu : MonoBehaviour, IDataPersistence
 
         resultsPanel.SetActive(true);
 
-        if (pauseMenu != null)
-            pauseMenu.EnterExternalMenuMode();
-        else
-            Time.timeScale = 0f;
+        DataPersistenceManager.instance.SaveGame();
+        if (pauseMenu != null) pauseMenu.EnterExternalMenuMode();
+        else Time.timeScale = 0f;
 
         Cursor.lockState = CursorLockMode.None;
         Cursor.visible = true;
@@ -53,8 +52,6 @@ public class LevelCompleteMenu : MonoBehaviour, IDataPersistence
             Debug.LogError("LevelCompleteMenu: Next Level Scene Name is empty.", this);
             return;
         }
-
-        DataPersistenceManager.instance.SaveGame();
 
         SceneTransitionManager.Instance.TransitionToScene(nextLevelSceneName);
     }

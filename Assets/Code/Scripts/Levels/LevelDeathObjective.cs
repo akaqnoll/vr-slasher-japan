@@ -117,4 +117,15 @@ public class LevelDeathObjective : MonoBehaviour, ITarget
 
         Destroy(effect.gameObject, main.duration + main.startLifetime.constantMax);
     }
+
+    public void Spawn2(int j)
+    {
+        for (int i = 0; i < j; i++)
+        {
+            Transform spawnPoint = spawnPoints[UnityEngine.Random.Range(0, spawnPoints.Length)];
+
+            Instantiate(enemyPrefab, spawnPoint.position, spawnPoint.rotation);
+            //PlayEffect(spawnPoint.position, spawnPoint.rotation);
+        }
+    }
 }
