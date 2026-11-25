@@ -2055,6 +2055,44 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: aea1c145fec17414a8b139533786777a, type: 3}
+--- !u!1 &173973267 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 3236373735985581576, guid: aea1c145fec17414a8b139533786777a, type: 3}
+  m_PrefabInstance: {fileID: 173973266}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &173973268 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 393487436669455424, guid: aea1c145fec17414a8b139533786777a, type: 3}
+  m_PrefabInstance: {fileID: 173973266}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
+--- !u!114 &173973269 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 6234978184151583619, guid: aea1c145fec17414a8b139533786777a, type: 3}
+  m_PrefabInstance: {fileID: 173973266}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
+--- !u!114 &173973270 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 4745817789642943112, guid: aea1c145fec17414a8b139533786777a, type: 3}
+  m_PrefabInstance: {fileID: 173973266}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
 --- !u!1 &174829385
 GameObject:
   m_ObjectHideFlags: 0
@@ -5373,6 +5411,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 3580549673287900957, guid: ad76950fc27856b4189bcbf9e4d97d6f, type: 3}
+      propertyPath: m_Constraints
+      value: 14
+      objectReference: {fileID: 0}
     - target: {fileID: 3988219912486538948, guid: ad76950fc27856b4189bcbf9e4d97d6f, type: 3}
       propertyPath: m_LocalPosition.x
       value: 5.32
@@ -6879,6 +6921,26 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 1803814585662839334, guid: 0ff2475bfeb574343a6b837c81025fc5, type: 3}
+      propertyPath: hitsText
+      value: 
+      objectReference: {fileID: 173973268}
+    - target: {fileID: 1803814585662839334, guid: 0ff2475bfeb574343a6b837c81025fc5, type: 3}
+      propertyPath: maxKills
+      value: 11
+      objectReference: {fileID: 0}
+    - target: {fileID: 1803814585662839334, guid: 0ff2475bfeb574343a6b837c81025fc5, type: 3}
+      propertyPath: gradeText
+      value: 
+      objectReference: {fileID: 173973270}
+    - target: {fileID: 1803814585662839334, guid: 0ff2475bfeb574343a6b837c81025fc5, type: 3}
+      propertyPath: killsText
+      value: 
+      objectReference: {fileID: 173973269}
+    - target: {fileID: 1803814585662839334, guid: 0ff2475bfeb574343a6b837c81025fc5, type: 3}
+      propertyPath: resultsPanel
+      value: 
+      objectReference: {fileID: 173973267}
     - target: {fileID: 1811854187132551890, guid: 0ff2475bfeb574343a6b837c81025fc5, type: 3}
       propertyPath: pausePanel
       value: 
@@ -6934,7 +6996,7 @@ PrefabInstance:
     - target: {fileID: 3596083225426360987, guid: 0ff2475bfeb574343a6b837c81025fc5, type: 3}
       propertyPath: resultsPanel
       value: 
-      objectReference: {fileID: 0}
+      objectReference: {fileID: 173973267}
     - target: {fileID: 3596083225426360987, guid: 0ff2475bfeb574343a6b837c81025fc5, type: 3}
       propertyPath: nextLevelSceneName
       value: Level3_DEMO
@@ -6974,6 +7036,17 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1c3dc6a187d838440a71caf2a05975ea, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::LevelCompleteMenu
+--- !u!114 &675104163 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 1803814585662839334, guid: 0ff2475bfeb574343a6b837c81025fc5, type: 3}
+  m_PrefabInstance: {fileID: 675104160}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 55e08aa7fe4bba648a24a421e93432c3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerScore
 --- !u!1 &680108162
 GameObject:
   m_ObjectHideFlags: 0
@@ -7910,6 +7983,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 3580549673287900957, guid: ad76950fc27856b4189bcbf9e4d97d6f, type: 3}
+      propertyPath: m_Constraints
+      value: 14
+      objectReference: {fileID: 0}
     - target: {fileID: 3988219912486538948, guid: ad76950fc27856b4189bcbf9e4d97d6f, type: 3}
       propertyPath: m_LocalPosition.x
       value: -1.27
@@ -8697,6 +8774,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5ce22bfed173d0c48915ad09b1820392, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::LevelExitTrigger
+  playerScore: {fileID: 675104163}
   levelCompleteMenu: {fileID: 675104162}
 --- !u!65 &824904188
 BoxCollider:
@@ -8728,7 +8806,7 @@ Transform:
   m_GameObject: {fileID: 824904186}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 403.24, y: 15.57, z: -33.39}
+  m_LocalPosition: {x: 392.9, y: 15.57, z: -33.39}
   m_LocalScale: {x: 34.54496, y: 66.57476, z: 56.274036}
   m_ConstrainProportionsScale: 0
   m_Children: []

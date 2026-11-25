@@ -3,11 +3,15 @@ using UnityEngine;
 [RequireComponent(typeof(Collider))]
 public class LevelExitTrigger : MonoBehaviour
 {
+    [SerializeField] private PlayerScore playerScore;
     [SerializeField] private LevelCompleteMenu levelCompleteMenu;
 
     private void OnTriggerEnter(Collider other)
     {
-        Debug.Log(other);
-        if (other.GetComponentInParent<Player>()) levelCompleteMenu.ShowResults();
+        if (other.GetComponentInParent<Player>())
+        {
+            playerScore.CompleteLevel();
+            levelCompleteMenu.ShowResults();
+        }
     }
 }

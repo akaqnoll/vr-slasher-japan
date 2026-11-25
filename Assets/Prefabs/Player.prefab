@@ -1560,6 +1560,7 @@ GameObject:
   - component: {fileID: 1991111728564867656}
   - component: {fileID: 3662930283371542232}
   - component: {fileID: 2024820155340779949}
+  - component: {fileID: 1803814585662839334}
   - component: {fileID: 1536632961846252685}
   - component: {fileID: 4724414147459600932}
   - component: {fileID: 6578448677415291695}
@@ -1645,6 +1646,25 @@ CharacterController:
   m_SkinWidth: 0.08
   m_MinMoveDistance: 0.001
   m_Center: {x: 0, y: 2.38, z: 0.45}
+--- !u!114 &1803814585662839334
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3678035210027257941}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 55e08aa7fe4bba648a24a421e93432c3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerScore
+  maxLevelTime: 180
+  maxKills: 5
+  hitsForZeroPoints: 10
+  gradeText: {fileID: 0}
+  killsText: {fileID: 0}
+  hitsText: {fileID: 0}
+  resultsPanel: {fileID: 0}
 --- !u!114 &1536632961846252685
 MonoBehaviour:
   m_ObjectHideFlags: 0

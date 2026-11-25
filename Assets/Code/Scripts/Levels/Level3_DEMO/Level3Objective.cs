@@ -6,6 +6,7 @@ public class Level3Objective : MonoBehaviour
     [Header("Objective")]
     [SerializeField, Min(1)] private int requiredKills = 10;
     [SerializeField] private Transform playerRoot;
+    [SerializeField] private PlayerScore playerScore;
 
     [Header("Victory")]
     [SerializeField] private GameObject victoryCanvas;
@@ -52,6 +53,7 @@ public class Level3Objective : MonoBehaviour
 
         if (victoryCanvas != null)
         {
+            playerScore.CompleteLevel();
             victoryCanvas.SetActive(true);
             onLevelCompleted?.Invoke();
         }
