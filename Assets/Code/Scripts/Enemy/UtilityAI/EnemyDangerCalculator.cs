@@ -32,7 +32,9 @@ public static class EnemyDangerCalculator
             receivedHitsFactor * observer.ReceivedHitsWeight +
             damagePerHitFactor * observer.DamagePerHitWeight;
 
-        return Mathf.Clamp01(danger / totalWeight);
+        float finalDanger = Mathf.Clamp01(danger / totalWeight);
+        memory.Danger = finalDanger;
+        return finalDanger;
     }
 
     public static bool TryCalculateSoundDanger(Enemy observer, EnemySoundMemory soundMemory, out float danger, out float freshness)

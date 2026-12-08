@@ -3,8 +3,7 @@ using UnityEngine;
 
 public class EnemyKnowledge : MonoBehaviour
 {
-    private readonly List<EnemyMemory> memories = new List<EnemyMemory>();
-
+    [SerializeField] private List<EnemyMemory> memories = new List<EnemyMemory>();
     public IReadOnlyList<EnemyMemory> Memories => memories;
 
     public EnemyMemory GetMemory(Transform target)

@@ -825,6 +825,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 114a3d415270fad4488df0e5e812846e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyKnowledge
+  memories:
+  - SuccessfulAttacks: 0
+    ObservedKills: 0
+    SuccessfulHitsReceived: 0
 --- !u!114 &1027717625411563800
 MonoBehaviour:
   m_ObjectHideFlags: 0

@@ -1,5 +1,6 @@
 using UnityEngine;
 
+[System.Serializable]
 public class EnemyMemory
 {
     public Transform Target { get; }
@@ -7,6 +8,7 @@ public class EnemyMemory
     public int SuccessfulAttacks;
     public int ObservedKills;
     public int SuccessfulHitsReceived;
+    public float Danger;
     public Vector3 LastKnownPosition { get; private set; }
     public float TotalDamageDealtToObserver { get; private set; }
     public int SuccessfulHitsOnObserver { get; private set; }
